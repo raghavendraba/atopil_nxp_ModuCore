@@ -57,6 +57,42 @@
   </table>
 </section>
 
+<section data-closed>
+  <h2>Ethernet PHY connections</h2>
+  <p class="caption">U2 LAN8741A-EN, RMII mode. Stand-in for the Ethernet schematic view, which fails on a viewer bug (duplicate net-label id at U2 pin 29).</p>
+  <table data-rows="all">
+    <thead><tr><th>PHY pin</th><th>Connects to</th><th>Parts</th></tr></thead>
+    <tbody>
+      <tr class="group"><td colspan="3">Line side (RJ45 HR911105A)</td></tr>
+      <tr><td>TXP (29)</td><td>Jack TD+; 49.9 Ω to VDDA</td><td>term_txp</td></tr>
+      <tr><td>TXN (28)</td><td>Jack TD−; 49.9 Ω to VDDA</td><td>term_txn</td></tr>
+      <tr><td>RXP</td><td>Jack RD+; 49.9 Ω to VDDA</td><td>term_rxp</td></tr>
+      <tr><td>RXN</td><td>Jack RD−; 49.9 Ω to VDDA</td><td>term_rxn</td></tr>
+      <tr><td>—</td><td>Jack centre taps P4, P5 to VDDA; 100 nF to GND</td><td>centre_tap_bypass</td></tr>
+      <tr><td>—</td><td>Jack shield to GND via 1 MΩ ∥ 1 nF 2 kV; P8 chassis to GND</td><td>shield_bleed, shield_cap</td></tr>
+      <tr><td>LED1_REGOFF</td><td>Jack P9 (green anode); P10 via 470 Ω to GND</td><td>led1_resistor</td></tr>
+      <tr><td>LED2_nINTSEL</td><td>Jack P11 (yellow cathode); P12 via 470 Ω to 3.3 V</td><td>led2_resistor</td></tr>
+      <tr class="group"><td colspan="3">RMII to MCU (33 Ω series)</td></tr>
+      <tr><td>TXEN</td><td>MCU ENET0_TXEN</td><td>r_txen</td></tr>
+      <tr><td>TXD0, TXD1</td><td>MCU ENET0_TXD0, TXD1 (P1_6, P1_7)</td><td>r_txd0, r_txd1</td></tr>
+      <tr><td>CRS_DV</td><td>MCU ENET0_RXDV</td><td>r_crsdv</td></tr>
+      <tr><td>RXD0, RXD1</td><td>MCU ENET0_RXD0, RXD1</td><td>r_rxd0, r_rxd1</td></tr>
+      <tr><td>XTAL1/CLKIN</td><td>50 MHz oscillator via 33 Ω (also to MCU REF_CLK via 33 Ω)</td><td>clock_to_phy, clock_to_mcu</td></tr>
+      <tr><td>MDC, MDIO</td><td>MCU MDC/MDIO; 1.5 kΩ pull-up on MDIO</td><td>mdio_pullup</td></tr>
+      <tr><td>nRST</td><td>MCU GPIO; 10 kΩ pull-up, 100 nF to GND</td><td>reset_pullup, reset_cap</td></tr>
+      <tr class="group"><td colspan="3">Straps and supplies</td></tr>
+      <tr><td>RXD2/RMIISEL</td><td>4.7 kΩ to 3.3 V (RMII)</td><td>rmiisel_pullup</td></tr>
+      <tr><td>TXD2, TXD3</td><td>4.7 kΩ to GND</td><td>txd2/3_pulldown</td></tr>
+      <tr><td>nINT</td><td>10 kΩ to 3.3 V (not routed)</td><td>nint_pullup</td></tr>
+      <tr><td>RBIAS</td><td>12.1 kΩ 1 % to GND</td><td>rbias</td></tr>
+      <tr><td>VDD1A, VDD2A</td><td>VDDA (3.3 V via ferrite bead); 2 × 100 nF + 1 µF</td><td>vdda_bead, bypass caps</td></tr>
+      <tr><td>VDDIO</td><td>3.3 V; 100 nF</td><td>vddio_bypass</td></tr>
+      <tr><td>VDDCR</td><td>Internal 1.2 V; 1 µF + 470 pF</td><td>vddcr_bulk, vddcr_hf</td></tr>
+      <tr><td>EP</td><td>GND</td><td>—</td></tr>
+    </tbody>
+  </table>
+</section>
+
 <section>
   <h2>Decisions</h2>
   <ul>
