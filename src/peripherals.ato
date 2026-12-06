@@ -1,0 +1,483 @@
+/// Peripheral blocks, each following the matching FRDM-MCXN947 rev C sheet
+/// (SPF-90818): Ethernet and CAN (sheet 8), microSD and QSPI (sheet 7),
+/// RGB LED (sheet 11) and the FlexIO LCD header (sheet 12, J8).
+/// Every block exposes plain signal pins; main.ato wires them to the MCU
+/// balls FRDM uses.
+
+.ELEC: @STD::Import {
+    .org     &= "atopile"
+    .project &= "electronics"
+}
+
+.PHY: @STD::Import {
+    .org     &= "jlc"
+    .project &= "C633284"
+}
+
+.MAGJACK: @STD::Import {
+    .org     &= "jlc"
+    .project &= "C12074"
+}
+
+.OSC: @STD::Import {
+    .org     &= "jlc"
+    .project &= "C2451249"
+}
+
+.CANXCVR: @STD::Import {
+    .org     &= "jlc"
+    .project &= "C459823"
+}
+
+.CANESD: @STD::Import {
+    .org     &= "jlc"
+    .project &= "C14486"
+}
+
+.HDR3: @STD::Import {
+    .org     &= "jlc"
+    .project &= "C492402"
+}
+
+.FLASH: @STD::Import {
+    .org     &= "jlc"
+    .project &= "C179171"
+}
+
+.SDSOCKET: @STD::Import {
+    .org     &= "jlc"
+    .project &= "C114218"
+}
+
+.RGB: @STD::Import {
+    .org     &= "jlc"
+    .project &= "C6795929"
+}
+
+.HDR28: @STD::Import {
+    .org     &= "jlc"
+    .project &= "C22465888"
+}
+
+.FB: @STD::Import {
+    .org     &= "jlc"
+    .project &= "C88970"
+}
+
+/// 0402 resistor; set `.r.resistance` at the instance.
+.Res0402: @type {
+    .r: ELEC::Resistor {
+        @trait(_): ELEC::has_package_requirements { .size &= ELEC::SMDSize.Package_0402 }
+    }
+}
+
+/// 0402 capacitor, 6.3 V or more; set `.c.capacitance` at the instance.
+.Cap0402: @type {
+    .c: ELEC::Capacitor {
+        .max_voltage >= 6.3V
+        @trait(_): ELEC::has_package_requirements { .size &= ELEC::SMDSize.Package_0402 }
+    }
+}
+
+# ============================================================== Ethernet
+/// 10/100 Ethernet: Microchip LAN8741A-EN PHY in RMII mode, clocked by a
+/// 50 MHz oscillator that also feeds the MCU's ENET0_TX_CLK (REF_CLK), and
+/// a HanRun HR911105A MagJack (integrated magnetics, Bob Smith termination
+/// and two LEDs). Straps: RMIISEL pulled up (RMII), MODE[2:0] = 111
+/// (auto-negotiation, internal pull-ups), PHYAD = 0, REGOFF low (internal
+/// 1.2 V regulator on), nINTSEL high (pin 18 = nINT).
+.EthernetPhy: @type {
+    .power: ELEC::V2::ElectricPowerInterface
+
+    # RMII + management, MCU side.
+    .ref_clk: ELEC::Electrical
+    .tx_en:   ELEC::Electrical
+    .txd0:    ELEC::Electrical
+    .txd1:    ELEC::Electrical
+    .crs_dv:  ELEC::Electrical
+    .rxd0:    ELEC::Electrical
+    .rxd1:    ELEC::Electrical
+    .mdc:     ELEC::Electrical
+    .mdio:    ELEC::Electrical
+    .reset_n: ELEC::Electrical
+
+    .phy:   PHY::Microchip_Tech_LAN8741A_EN
+    .jack:  MAGJACK::HANRUN_HR911105A
+    .clock: OSC::ECS_ECS_2333_500_BN_TR
+
+    # ---------------------------------------------------------- supplies
+    # Analog supply (VDD1A, VDD2A, magnetics centre taps) through a bead,
+    # as FRDM L5.
+    .vdda:      ELEC::Electrical
+    .vdda_bead: FB::Murata_Electronics_BLM15PX121SN1D
+    .vdda_bead.'1' ~ .power.vcc
+    .vdda_bead.'2' ~ .vdda
+    .phy.VDD1A     ~ .vdda
+    .phy.VDD2A     ~ .vdda
+    .phy.VDDIO     ~ .power.vcc
+    .phy.EP        ~ .power.gnd
+
+    .vdd1a_bypass: Cap0402 { .c.capacitance &= 100nF +/- 10% }
+    .vdd2a_bypass: Cap0402 { .c.capacitance &= 100nF +/- 10% }
+    .vdda_bulk: Cap0402 { .c.capacitance &= 1uF +/- 10% }
+    .vddio_bypass: Cap0402 { .c.capacitance &= 100nF +/- 10% }
+    .vdda      ~> .vdd1a_bypass.c ~> .power.gnd
+    .vdda      ~> .vdd2a_bypass.c ~> .power.gnd
+    .vdda      ~> .vdda_bulk.c ~> .power.gnd
+    .power.vcc ~> .vddio_bypass.c ~> .power.gnd
+
+    # Internal 1.2 V core regulator output: 1 uF + 470 pF (FRDM C49, C48).
+    .vddcr_bulk: Cap0402 { .c.capacitance &= 1uF +/- 10% }
+    .vddcr_hf: Cap0402 { .c.capacitance &= 470pF +/- 10% }
+    .phy.VDDCR ~> .vddcr_bulk.c ~> .power.gnd
+    .phy.VDDCR ~> .vddcr_hf.c ~> .power.gnd
+
+    # Bias resistor 12.1 kohm 1 %.
+    .rbias: Res0402 { .r.resistance &= 12.1kohm +/- 1% }
+    .phy.RBIAS ~> .rbias.r ~> .power.gnd
+
+    # ------------------------------------------------------- 50 MHz clock
+    .clock.VDD       ~  .power.vcc
+    .clock.Tri_State ~  .power.vcc
+    .clock.Ground    ~  .power.gnd
+    .clock_bypass: Cap0402 { .c.capacitance &= 100nF +/- 10% }
+    .power.vcc       ~> .clock_bypass.c ~> .power.gnd
+    .clock_to_phy: Res0402 { .r.resistance &= 33ohm +/- 5% }
+    .clock_to_mcu: Res0402 { .r.resistance &= 33ohm +/- 5% }
+    .clock.Output    ~> .clock_to_phy.r ~> .phy.XTAL1_CLKIN
+    .clock.Output    ~> .clock_to_mcu.r ~> .ref_clk
+    # XTAL2 stays open with an external clock.
+
+    # ------------------------------------------- RMII with series damping
+    .r_txen: Res0402 { .r.resistance &= 33ohm +/- 5% }
+    .r_txd0: Res0402 { .r.resistance &= 33ohm +/- 5% }
+    .r_txd1: Res0402 { .r.resistance &= 33ohm +/- 5% }
+    .r_crsdv: Res0402 { .r.resistance &= 33ohm +/- 5% }
+    .r_rxd0: Res0402 { .r.resistance &= 33ohm +/- 5% }
+    .r_rxd1: Res0402 { .r.resistance &= 33ohm +/- 5% }
+    .tx_en                ~> .r_txen.r ~> .phy.TXEN
+    .txd0                 ~> .r_txd0.r ~> .phy.TXD0
+    .txd1                 ~> .r_txd1.r ~> .phy.TXD1
+    .phy.COL_CRS_DV_MODE2 ~> .r_crsdv.r ~> .crs_dv
+    .phy.RXD0_MODE0       ~> .r_rxd0.r ~> .rxd0
+    .phy.RXD1_MODE1       ~> .r_rxd1.r ~> .rxd1
+
+    .phy.MDC   ~  .mdc
+    .phy.MDIO  ~  .mdio
+    .mdio_pullup: Res0402 { .r.resistance &= 1.5kohm +/- 5% }
+    .power.vcc ~> .mdio_pullup.r ~> .mdio
+
+    # TXD2/TXD3 must be grounded in RMII mode (data sheet table 2-1).
+    .txd2_pulldown: Res0402 { .r.resistance &= 4.7kohm +/- 5% }
+    .txd3_pulldown: Res0402 { .r.resistance &= 4.7kohm +/- 5% }
+    .phy.TXD2 ~> .txd2_pulldown.r ~> .power.gnd
+    .phy.TXD3 ~> .txd3_pulldown.r ~> .power.gnd
+
+    # RMIISEL strap high selects RMII (FRDM R94).
+    .rmiisel_pullup: Res0402 { .r.resistance &= 4.7kohm +/- 5% }
+    .power.vcc ~> .rmiisel_pullup.r ~> .phy.RXD2_RMIISEL
+
+    # nINT (open drain) pulled up; not routed to the MCU, as on FRDM.
+    .nint_pullup: Res0402 { .r.resistance &= 10kohm +/- 5% }
+    .power.vcc ~> .nint_pullup.r ~> .phy.nINT_TXER_TXD4
+
+    # Reset: MCU GPIO with pull-up and RC (FRDM R86).
+    .phy.nRST  ~  .reset_n
+    .reset_pullup: Res0402 { .r.resistance &= 10kohm +/- 5% }
+    .reset_cap: Cap0402 { .c.capacitance &= 100nF +/- 10% }
+    .power.vcc ~> .reset_pullup.r ~> .reset_n
+    .reset_n   ~> .reset_cap.c ~> .power.gnd
+
+    # ------------------------------------------------ line side (MDI)
+    # Current-mode driver: 49.9 ohm 1 % from each line to VDDA, centre taps
+    # to VDDA with local decoupling (FRDM R62..R65, C99).
+    .jack.TDpos ~  .phy.TXP
+    .jack.TDneg ~  .phy.TXN
+    .jack.RDpos ~  .phy.RXP
+    .jack.RDneg ~  .phy.RXN
+    .term_txp: Res0402 { .r.resistance &= 49.9ohm +/- 1% }
+    .term_txn: Res0402 { .r.resistance &= 49.9ohm +/- 1% }
+    .term_rxp: Res0402 { .r.resistance &= 49.9ohm +/- 1% }
+    .term_rxn: Res0402 { .r.resistance &= 49.9ohm +/- 1% }
+    .vdda       ~> .term_txp.r ~> .phy.TXP
+    .vdda       ~> .term_txn.r ~> .phy.TXN
+    .vdda       ~> .term_rxp.r ~> .phy.RXP
+    .vdda       ~> .term_rxn.r ~> .phy.RXN
+    # HR911105A P4 = TX centre tap, P5 = RX centre tap.
+    .jack.'4' ~  .vdda
+    .jack.'5' ~  .vdda
+    .centre_tap_bypass: Cap0402 { .c.capacitance &= 100nF +/- 10% }
+    .vdda     ~> .centre_tap_bypass.c ~> .power.gnd
+
+    # P8 (chassis, behind the internal 1 nF / 2 kV Bob Smith cap) to ground,
+    # per the HanRun note. The shield goes to ground through 1 Mohm || 1 nF
+    # 2 kV, like FRDM's GND_ENET island.
+    .jack.CHS_GND ~  .power.gnd
+    .shield:       ELEC::Electrical
+    .jack.SH1     ~  .shield
+    .jack.SH2     ~  .shield
+    .shield_bleed: ELEC::Resistor {
+        .resistance &= 1Mohm +/- 5%
+        @trait(_): ELEC::has_package_requirements { .size &= ELEC::SMDSize.Package_0603 }
+    }
+    .shield_cap:   ELEC::Capacitor {
+        .capacitance &= 1nF +/- 10%
+        .max_voltage >= 2kV
+        @trait(_): ELEC::has_package_requirements { .size &= ELEC::SMDSize.Package_1206 }
+    }
+    .shield       ~> .shield_bleed ~> .power.gnd
+    .shield       ~> .shield_cap ~> .power.gnd
+
+    # LEDs. LED1 (green, P9 anode / P10 cathode): REGOFF strap low, so LED1
+    # is active high and drives the anode. LED2 (yellow, P12 anode / P11
+    # cathode): nINTSEL strap high, so LED2 is active low and sinks the
+    # cathode while the anode resistor holds the strap high at reset.
+    .jack.'9'  ~  .phy.LED1_REGOFF
+    .led1_resistor: Res0402 { .r.resistance &= 470ohm +/- 5% }
+    .jack.'10' ~> .led1_resistor.r ~> .power.gnd
+    .led2_resistor: Res0402 { .r.resistance &= 470ohm +/- 5% }
+    .power.vcc ~> .led2_resistor.r ~> .jack.'12'
+    .jack.'11' ~  .phy.LED2_nINTSEL
+}
+
+# ================================================================ CAN FD
+/// CAN FD: NXP TJA1057GTK/3 (5 Mbit/s, VIO for 3.3 V logic) as on FRDM,
+/// with NUP2105L clamps, 2 x 62 ohm split termination with a 4.7 nF
+/// midpoint, 56 pF line filters, and a 3-pin 2.54 mm header
+/// (1 CANH, 2 CANL, 3 GND).
+.CanFd: @type {
+    .power:    ELEC::V2::ElectricPowerInterface
+    .power_5v: ELEC::V2::ElectricPowerInterface
+    .txd:      ELEC::Electrical
+    .rxd:      ELEC::Electrical
+
+    .transceiver: CANXCVR::NXP_Semicon_TJA1057GTK_3Z
+    .transceiver.VCC   ~ .power_5v.vcc
+    .transceiver.VIO   ~ .power.vcc
+    .transceiver.GND_2 ~ .power.gnd
+    .transceiver.GND_9 ~ .power.gnd
+    .power_5v.gnd      ~ .power.gnd
+    .transceiver.TXD   ~ .txd
+    .transceiver.RXD   ~ .rxd
+
+    .vcc_bulk: Cap0402 { .c.capacitance &= 1uF +/- 10% }
+    .vcc_bypass: Cap0402 { .c.capacitance &= 100nF +/- 10% }
+    .vio_bulk: Cap0402 { .c.capacitance &= 1uF +/- 10% }
+    .power_5v.vcc ~> .vcc_bulk.c ~> .power.gnd
+    .power_5v.vcc ~> .vcc_bypass.c ~> .power.gnd
+    .power.vcc    ~> .vio_bulk.c ~> .power.gnd
+
+    # S (silent) held low: normal mode (FRDM R103).
+    .silent_pulldown: Res0402 { .r.resistance &= 100kohm +/- 5% }
+    .transceiver.S ~> .silent_pulldown.r ~> .power.gnd
+
+    .canh: ELEC::Electrical
+    .canl: ELEC::Electrical
+    .transceiver.CANH ~ .canh
+    .transceiver.CANL ~ .canl
+
+    .term_h: Res0402 { .r.resistance &= 62ohm +/- 1% }
+    .term_l: Res0402 { .r.resistance &= 62ohm +/- 1% }
+    .split:     ELEC::Electrical
+    .canh  ~> .term_h.r ~> .split
+    .split ~> .term_l.r ~> .canl
+    .split_cap: ELEC::Capacitor {
+        .capacitance &= 4.7nF +/- 10%
+        .max_voltage >= 50V
+        @trait(_): ELEC::has_package_requirements { .size &= ELEC::SMDSize.Package_0402 }
+    }
+    .split ~> .split_cap ~> .power.gnd
+
+    .filter_h: ELEC::Capacitor {
+        .capacitance &= 56pF +/- 5%
+        .max_voltage >= 50V
+        @trait(_): ELEC::has_package_requirements { .size &= ELEC::SMDSize.Package_0402 }
+    }
+    .filter_l: ELEC::Capacitor {
+        .capacitance &= 56pF +/- 5%
+        .max_voltage >= 50V
+        @trait(_): ELEC::has_package_requirements { .size &= ELEC::SMDSize.Package_0402 }
+    }
+    .canh ~> .filter_h ~> .power.gnd
+    .canl ~> .filter_l ~> .power.gnd
+
+    # NUP2105L: pins 1 and 2 to the lines, pin 3 to ground.
+    .esd: CANESD::onsemi_NUP2105LT1G
+    .esd.'1' ~ .canh
+    .esd.'2' ~ .canl
+    .esd.'3' ~ .power.gnd
+
+    .connector: HDR3::XFCN_PZ254V_11_03P
+    .connector.'1' ~ .canh
+    .connector.'2' ~ .canl
+    .connector.'3' ~ .power.gnd
+}
+
+# =============================================================== microSD
+/// microSD on uSDHC0 (4-bit): Hirose DM3AT push-push socket. The detect
+/// switch is normally open and closes to ground with a card in, so CD_B
+/// reads low when a card is present (FRDM R57 pull-up).
+.MicroSd: @type {
+    .power: ELEC::V2::ElectricPowerInterface
+    .clk:   ELEC::Electrical
+    .cmd:   ELEC::Electrical
+    .dat0:  ELEC::Electrical
+    .dat1:  ELEC::Electrical
+    .dat2:  ELEC::Electrical
+    .dat3:  ELEC::Electrical
+    .cd_n:  ELEC::Electrical
+
+    .socket: SDSOCKET::HRS_DM3AT_SF_PEJM5
+    .socket.VDD     ~ .power.vcc
+    .socket.VSS     ~ .power.gnd
+    .socket.'10'    ~ .power.gnd
+    .socket.'12'    ~ .power.gnd
+    .socket.'13'    ~ .power.gnd
+    .socket.'14'    ~ .power.gnd
+    .socket.CLK     ~ .clk
+    .socket.CMD     ~ .cmd
+    .socket.DAT0    ~ .dat0
+    .socket.DAT1    ~ .dat1
+    .socket.DAT2    ~ .dat2
+    .socket.CD_DAT3 ~ .dat3
+    .socket.SW_A    ~ .cd_n
+    .socket.SW_B    ~ .power.gnd
+
+    .vdd_bulk: Cap0402 { .c.capacitance &= 1uF +/- 10% }
+    .vdd_bypass: Cap0402 { .c.capacitance &= 100nF +/- 10% }
+    .power.vcc ~> .vdd_bulk.c ~> .power.gnd
+    .power.vcc ~> .vdd_bypass.c ~> .power.gnd
+
+    # SD bus pull-ups on CMD and DAT[3:0] (SD spec 10..100 kohm).
+    .pullup_cmd: Res0402 { .r.resistance &= 47kohm +/- 5% }
+    .pullup_dat0: Res0402 { .r.resistance &= 47kohm +/- 5% }
+    .pullup_dat1: Res0402 { .r.resistance &= 47kohm +/- 5% }
+    .pullup_dat2: Res0402 { .r.resistance &= 47kohm +/- 5% }
+    .pullup_dat3: Res0402 { .r.resistance &= 47kohm +/- 5% }
+    .power.vcc ~> .pullup_cmd.r ~> .cmd
+    .power.vcc ~> .pullup_dat0.r ~> .dat0
+    .power.vcc ~> .pullup_dat1.r ~> .dat1
+    .power.vcc ~> .pullup_dat2.r ~> .dat2
+    .power.vcc ~> .pullup_dat3.r ~> .dat3
+    .pullup_cd: Res0402 { .r.resistance &= 10kohm +/- 5% }
+    .power.vcc ~> .pullup_cd.r ~> .cd_n
+}
+
+# ============================================================ QSPI flash
+/// 64 Mbit quad-SPI NOR (Winbond W25Q64JVSSIQ, SOIC-8 208 mil) on
+/// FlexSPI0 port A, as FRDM U8. 10 kohm pull-ups keep CS, WP and HOLD
+/// inactive before FlexSPI takes the pins.
+.QspiFlash: @type {
+    .power: ELEC::V2::ElectricPowerInterface
+    .cs_n:  ELEC::Electrical
+    .sclk:  ELEC::Electrical
+    .io0:   ELEC::Electrical
+    .io1:   ELEC::Electrical
+    .io2:   ELEC::Electrical
+    .io3:   ELEC::Electrical
+
+    .flash: FLASH::Winbond_Elec_W25Q64JVSSIQ
+    .flash.VCC              ~ .power.vcc
+    .flash.GND              ~ .power.gnd
+    .flash.nCS              ~ .cs_n
+    .flash.CLK              ~ .sclk
+    .flash.DIIO0            ~ .io0
+    .flash.DOIO1            ~ .io1
+    .flash.WPhIO2           ~ .io2
+    .flash.HOLDhorRESEThIO3 ~ .io3
+
+    .vcc_bulk: Cap0402 { .c.capacitance &= 1uF +/- 10% }
+    .vcc_bypass: Cap0402 { .c.capacitance &= 100nF +/- 10% }
+    .power.vcc ~> .vcc_bulk.c ~> .power.gnd
+    .power.vcc ~> .vcc_bypass.c ~> .power.gnd
+
+    .pullup_cs: Res0402 { .r.resistance &= 10kohm +/- 5% }
+    .pullup_io2: Res0402 { .r.resistance &= 10kohm +/- 5% }
+    .pullup_io3: Res0402 { .r.resistance &= 10kohm +/- 5% }
+    .power.vcc ~> .pullup_cs.r ~> .cs_n
+    .power.vcc ~> .pullup_io2.r ~> .io2
+    .power.vcc ~> .pullup_io3.r ~> .io3
+}
+
+# =============================================================== RGB LED
+/// Common-anode RGB LED (Broadcom HSMF-C114: 1 anode, 2 red, 3 green,
+/// 4 blue) with 470 ohm resistors; GPIO low turns a colour on (FRDM D2).
+.RgbLed: @type {
+    .power:   ELEC::V2::ElectricPowerInterface
+    .red_n:   ELEC::Electrical
+    .green_n: ELEC::Electrical
+    .blue_n:  ELEC::Electrical
+
+    .led: RGB::Broadcom_Limited_HSMF_C114
+    .led.A   ~  .power.vcc
+    .r_red: Res0402 { .r.resistance &= 470ohm +/- 5% }
+    .r_green: Res0402 { .r.resistance &= 470ohm +/- 5% }
+    .r_blue: Res0402 { .r.resistance &= 470ohm +/- 5% }
+    .led.C_2 ~> .r_red.r ~> .red_n
+    .led.C_3 ~> .r_green.r ~> .green_n
+    .led.C_4 ~> .r_blue.r ~> .blue_n
+}
+
+# ======================================================= FlexIO LCD header
+/// 2 x 14, 2.54 mm header with FRDM J8's FlexIO LCD pinout (16-bit 8080
+/// bus on FLEXIO0_D16..D31 plus control and touch I2C on FC2), for NXP
+/// LCD-PAR-S035 style panels. Pin 1 = 3.3 V, pin 2 = GND; odd pins carry
+/// SCL, INT, RST, CS, RD, D0, D2..D14; even pins SDA, BLK, D/C, WR, TE,
+/// D1, D3..D15.
+.FlexioLcdHeader: @type {
+    .power:   ELEC::V2::ElectricPowerInterface
+    .i2c_scl: ELEC::Electrical
+    .i2c_sda: ELEC::Electrical
+    .int_n:   ELEC::Electrical
+    .rst_n:   ELEC::Electrical
+    .cs_n:    ELEC::Electrical
+    .rd_n:    ELEC::Electrical
+    .wr_n:    ELEC::Electrical
+    .dc:      ELEC::Electrical
+    .te:      ELEC::Electrical
+    .blk:     ELEC::Electrical
+    .d:       [16]ELEC::Electrical
+
+    .header: HDR28::XFCN_PZ254V_12_28P
+    .header.'1'  ~ .power.vcc
+    .header.'2'  ~ .power.gnd
+    .header.'3'  ~ .i2c_scl
+    .header.'4'  ~ .i2c_sda
+    .header.'5'  ~ .int_n
+    .header.'6'  ~ .blk
+    .header.'7'  ~ .rst_n
+    .header.'8'  ~ .dc
+    .header.'9'  ~ .cs_n
+    .header.'10' ~ .wr_n
+    .header.'11' ~ .rd_n
+    .header.'12' ~ .te
+    .header.'13' ~ .d[0]
+    .header.'14' ~ .d[1]
+    .header.'15' ~ .d[2]
+    .header.'16' ~ .d[3]
+    .header.'17' ~ .d[4]
+    .header.'18' ~ .d[5]
+    .header.'19' ~ .d[6]
+    .header.'20' ~ .d[7]
+    .header.'21' ~ .d[8]
+    .header.'22' ~ .d[9]
+    .header.'23' ~ .d[10]
+    .header.'24' ~ .d[11]
+    .header.'25' ~ .d[12]
+    .header.'26' ~ .d[13]
+    .header.'27' ~ .d[14]
+    .header.'28' ~ .d[15]
+
+    .supply_bulk: ELEC::Capacitor {
+        .capacitance &= 10uF +/- 20%
+        .max_voltage >= 6.3V
+        @trait(_): ELEC::has_package_requirements { .size &= ELEC::SMDSize.Package_0603 }
+    }
+    .power.vcc ~> .supply_bulk ~> .power.gnd
+
+    # Touch-controller I2C pull-ups.
+    .pullup_scl: Res0402 { .r.resistance &= 4.7kohm +/- 5% }
+    .pullup_sda: Res0402 { .r.resistance &= 4.7kohm +/- 5% }
+    .power.vcc ~> .pullup_scl.r ~> .i2c_scl
+    .power.vcc ~> .pullup_sda.r ~> .i2c_sda
+}

@@ -1,0 +1,348 @@
+/// MCXN947VDFT core: supplies, on-chip DCDC, clocks, reset, boot and debug.
+/// Follows the FRDM-MCXN947 SOC_PWR / SOC_PORT / HMI sheets (SPF-90818 rev C)
+/// in its default DCDC_CORE configuration, checked against the MCXNx4x data
+/// sheet (MCXNP184M150F70 rev 8).
+
+.ELEC: @STD::Import {
+    .org     &= "atopile"
+    .project &= "electronics"
+}
+
+.MCU: @STD::Import {
+    .org     &= "jlc"
+    .project &= "C22386957"
+}
+
+.HDR: @STD::Import {
+    .org     &= "jlc"
+    .project &= "C5382952"
+}
+
+.SW: @STD::Import {
+    .org     &= "jlc"
+    .project &= "C318884"
+}
+
+.XTAL32K: @STD::Import {
+    .org     &= "jlc"
+    .project &= "C276424"
+}
+
+.FB: @STD::Import {
+    .org     &= "jlc"
+    .project &= "C88970"
+}
+
+/// 100 nF 0402 bypass capacitor.
+.Bypass100n: @type {
+    .cap: ELEC::Capacitor {
+        .capacitance &= 100nF +/- 10%
+        .max_voltage >= 6.3V
+        @trait(_): ELEC::has_package_requirements { .size &= ELEC::SMDSize.Package_0402 }
+    }
+}
+
+/// 1 uF 0402 bulk capacitor.
+.Bulk1u: @type {
+    .cap: ELEC::Capacitor {
+        .capacitance &= 1uF +/- 10%
+        .max_voltage >= 6.3V
+        @trait(_): ELEC::has_package_requirements { .size &= ELEC::SMDSize.Package_0402 }
+    }
+}
+
+/// Active-low push button with a 10 kohm pull-up and 100 nF debounce, as on
+/// the FRDM HMI sheet. `line` idles high and goes low while pressed.
+.PullupButton: @type {
+    .power: ELEC::V2::ElectricPowerInterface
+    .line:  ELEC::Electrical
+
+    .switch: SW::XKB_Connection_TS_1187A_B_A_B
+    # TS-1187A: A-B and C-D are internally joined; pressing joins the pairs.
+    .switch.A ~ .line
+    .switch.B ~ .line
+    .switch.C ~ .power.gnd
+    .switch.D ~ .power.gnd
+
+    .pullup:   ELEC::Resistor {
+        .resistance &= 10kohm +/- 5%
+        @trait(_): ELEC::has_package_requirements { .size &= ELEC::SMDSize.Package_0402 }
+    }
+    .debounce: ELEC::Capacitor {
+        .capacitance &= 100nF +/- 10%
+        .max_voltage >= 6.3V
+        @trait(_): ELEC::has_package_requirements { .size &= ELEC::SMDSize.Package_0402 }
+    }
+    .power.vcc ~> .pullup ~> .line
+    .line      ~> .debounce ~> .power.gnd
+}
+
+/// Arm Cortex 10-pin (1.27 mm) SWD header for MCU-Link / J-Link.
+/// 1 VTref, 2 SWDIO, 3 GND, 4 SWCLK, 5 GND, 6 SWO, 7 key, 8 NC (TDI),
+/// 9 GNDDetect, 10 nRESET.
+.SwdHeader: @type {
+    .power:   ELEC::V2::ElectricPowerInterface
+    .swdio:   ELEC::Electrical
+    .swclk:   ELEC::Electrical
+    .swo:     ELEC::Electrical
+    .reset_n: ELEC::Electrical
+
+    .connector: HDR::Samtec_FTSH_105_01_F_DV_K
+    .connector.'1'  ~ .power.vcc
+    .connector.'2'  ~ .swdio
+    .connector.'3'  ~ .power.gnd
+    .connector.'4'  ~ .swclk
+    .connector.'5'  ~ .power.gnd
+    .connector.'6'  ~ .swo
+    .connector.'9'  ~ .power.gnd
+    .connector.'10' ~ .reset_n
+}
+
+.MCXN947Core: @type {
+    /// 3.3 V system rail: every IO bank, flash, USB analog, VBAT, DCDC and
+    /// LDO_SYS inputs run from it (single-supply system).
+    .power: ELEC::V2::ElectricPowerInterface
+    /// USB1 high-speed PHY data pair and VBUS sense (5 V, abs max 5.5 V).
+    .usb_hs:   ELEC::V2::DifferentialSignal
+    .usb_vbus: ELEC::Electrical
+    /// The package itself, so peripheral blocks can reach their FRDM pins.
+    .ic: MCU::NXP_Semicon_MCXN947VDFT
+
+    # ---------------------------------------------------------------- grounds
+    # All VSS balls, VSS_P4 (analog) and VSS_DCDC go to the one ground plane.
+    .ic.VSS_D12     ~ .power.gnd
+    .ic.VSS_D6      ~ .power.gnd
+    .ic.VSS_D9      ~ .power.gnd
+    .ic.VSS_DCDC    ~ .power.gnd
+    .ic.VSS_E13     ~ .power.gnd
+    .ic.VSS_E5      ~ .power.gnd
+    .ic.VSS_G2      ~ .power.gnd
+    .ic.VSS_H13     ~ .power.gnd
+    .ic.VSS_H5      ~ .power.gnd
+    .ic.VSS_H9      ~ .power.gnd
+    .ic.VSS_J10     ~ .power.gnd
+    .ic.VSS_J14     ~ .power.gnd
+    .ic.VSS_J4      ~ .power.gnd
+    .ic.VSS_J8      ~ .power.gnd
+    .ic.VSS_K9      ~ .power.gnd
+    .ic.VSS_N13     ~ .power.gnd
+    .ic.VSS_P12     ~ .power.gnd
+    .ic.VSS_P14     ~ .power.gnd
+    .ic.VSS_P4_P6   ~ .power.gnd
+    .ic.VSS_P4_P7   ~ .power.gnd
+    .ic.VSS_P4_P9   ~ .power.gnd
+    .ic.VSS_T16     ~ .power.gnd
+    .ic.VREFL_VREFL ~ .power.gnd
+
+    # ------------------------------------------------------- 3.3 V IO domains
+    # VDD (port 0/1 + flash): 1 uF + 3 x 100 nF.
+    .ic.VDD_G7 ~  .power.vcc
+    .ic.VDD_H6 ~  .power.vcc
+    .ic.VDD_H8 ~  .power.vcc
+    .vdd_bulk:   Bulk1u
+    .vdd_bypass: [3]Bypass100n
+    .power.vcc ~> .vdd_bulk.cap ~> .power.gnd
+    @for(.vdd_bypass, {
+        power.vcc ~> .obj.cap ~> power.gnd
+    })
+
+    # VDD_P2: 1 uF + 2 x 100 nF.
+    .ic.VDD_P2_K8 ~  .power.vcc
+    .ic.VDD_P2_L7 ~  .power.vcc
+    .vdd_p2_bulk:   Bulk1u
+    .vdd_p2_bypass: [2]Bypass100n
+    .power.vcc    ~> .vdd_p2_bulk.cap ~> .power.gnd
+    @for(.vdd_p2_bypass, {
+        power.vcc ~> .obj.cap ~> power.gnd
+    })
+
+    # VDD_P3: 1 uF + 2 x 100 nF.
+    .ic.VDD_P3_G11 ~  .power.vcc
+    .ic.VDD_P3_H10 ~  .power.vcc
+    .ic.VDD_P3_H12 ~  .power.vcc
+    .vdd_p3_bulk:   Bulk1u
+    .vdd_p3_bypass: [2]Bypass100n
+    .power.vcc     ~> .vdd_p3_bulk.cap ~> .power.gnd
+    @for(.vdd_p3_bypass, {
+        power.vcc ~> .obj.cap ~> power.gnd
+    })
+
+    # VDD_P4: 1 uF + 2 x 100 nF. Must equal VDD_ANA (both 3.3 V here).
+    .ic.VDD_P4_N5 ~  .power.vcc
+    .ic.VDD_P4_P4 ~  .power.vcc
+    .vdd_p4_bulk:   Bulk1u
+    .vdd_p4_bypass: [2]Bypass100n
+    .power.vcc    ~> .vdd_p4_bulk.cap ~> .power.gnd
+    @for(.vdd_p4_bypass, {
+        power.vcc ~> .obj.cap ~> power.gnd
+    })
+
+    # VDD_USB (3.0..3.6 V) and VDD_BAT: 100 nF each.
+    .ic.VDD_USB ~  .power.vcc
+    .vdd_usb_bypass: Bypass100n
+    .power.vcc  ~> .vdd_usb_bypass.cap ~> .power.gnd
+    .ic.VDD_BAT ~  .power.vcc
+    .vdd_bat_bypass: Bypass100n
+    .power.vcc  ~> .vdd_bat_bypass.cap ~> .power.gnd
+
+    # ----------------------------------------------------------- analog rail
+    # VDD_ANA through a 120 ohm bead (FRDM L1), VREFH from VDD_ANA (1 uF),
+    # VREFO 220 nF.
+    .vdd_ana:        ELEC::Electrical
+    .ana_bead:       FB::Murata_Electronics_BLM15PX121SN1D
+    .ana_bead.'1'                         ~  .power.vcc
+    .ana_bead.'2'                         ~  .vdd_ana
+    .ic.VDD_ANA                           ~  .vdd_ana
+    .ic.VREFH_VREFH                       ~  .vdd_ana
+    .vdd_ana_bypass: Bypass100n
+    .vdd_ana                              ~> .vdd_ana_bypass.cap ~> .power.gnd
+    .vrefh_bulk:     Bulk1u
+    .vdd_ana                              ~> .vrefh_bulk.cap ~> .power.gnd
+    .vrefo_cap:      ELEC::Capacitor {
+        .capacitance &= 220nF +/- 10%
+        .max_voltage >= 6.3V
+        @trait(_): ELEC::has_package_requirements { .size &= ELEC::SMDSize.Package_0402 }
+    }
+    .ic.ANA_7_VREFI_VREFO_ADC0_A7_ADC1_A7 ~> .vrefo_cap ~> .power.gnd
+
+    # ----------------------------------------------------- LDO_SYS -> VDD_SYS
+    # LDO_SYS input from 3.3 V (100 nF); 1.8 V output on VDD_SYS needs
+    # 1.4..4.0 uF (data sheet table 16): 2.2 uF as on FRDM (C24).
+    .ic.VDD_LDO_SYS        ~  .power.vcc
+    .vdd_ldo_sys_bypass: Bypass100n
+    .power.vcc             ~> .vdd_ldo_sys_bypass.cap ~> .power.gnd
+    .vdd_sys: ELEC::V2::ElectricPowerBus { .voltage &= 1.71V..1.89V }
+    .ic.VDD_SYS            ~  .vdd_sys.interface.vcc
+    .vdd_sys.interface.gnd ~  .power.gnd
+    .decoupling_vdd_sys: ELEC::V2::DecouplingCapacitor {
+        .capacitance          &= 2.2uF +/- 10%
+        .max_voltage >= 6.3V
+        .operating_factor     &= 0.8..1
+        .required_capacitance &= 1.4uF..4uF
+    }
+    .vdd_sys.interface     ~  .decoupling_vdd_sys.power
+
+    # ------------------------------------------------- DCDC_CORE -> VDD_CORE
+    # DCDC input 4.7 uF. DCDC_LX -> 1.5 uH (1..1.5 uH recommended, ESR
+    # <= 250 mohm) -> VDD_CORE. Output capacitance 6..30 uF after derating
+    # (table 15): 6.8 uF at the inductor + 4.7 uF at the VDD_CORE balls.
+    # LDO_CORE is bypassed by tying VDD_LDO_CORE to VDD_CORE (table 17 note 1).
+    .ic.VDD_DCDC ~ .power.vcc
+    .decoupling_vdd_dcdc: ELEC::V2::DecouplingCapacitor {
+        .capacitance          &= 4.7uF +/- 10%
+        .max_voltage >= 6.3V
+        .operating_factor     &= 0.5..1
+        .required_capacitance &= 2uF..22uF
+    }
+    .power       ~ .decoupling_vdd_dcdc.power
+
+    # DCDC output is programmable 1.0 / 1.1 / 1.2 V (OD mode).
+    .vdd_core: ELEC::V2::ElectricPowerBus { .voltage &= 0.95V..1.25V }
+    .vdd_core.interface.gnd       ~  .power.gnd
+    .dcdc_inductor:          ELEC::Inductor {
+        .inductance &= 1.5uH +/- 20%
+        .saturation_current >= 300mA
+        .dc_resistance <= 250mohm
+        @trait(_): ELEC::has_package_requirements { .size &= ELEC::SMDSize.Package_0805 }
+    }
+    .ic.DCDC_LX_DCDC_LX           ~> .dcdc_inductor ~> .vdd_core.interface.vcc
+    .decoupling_dcdc_output: ELEC::V2::DecouplingCapacitor {
+        .capacitance      &= 6.8uF +/- 10%
+        .max_voltage >= 6.3V
+        .operating_factor &= 0.7..1
+        # Share of the 6..30 uF total output requirement.
+        .required_capacitance &= 4uF..20uF
+    }
+    @trait(_, .decoupling_dcdc_output.capacitor): ELEC::has_package_requirements {
+        .size &= ELEC::SMDSize.Package_0805
+    }
+    .vdd_core.interface           ~  .decoupling_dcdc_output.power
+    .ic.VDD_CORE_K10              ~  .vdd_core.interface.vcc
+    .ic.VDD_CORE_L11              ~  .vdd_core.interface.vcc
+    .ic.VDD_LDO_CORE_VDD_LDO_CORE ~  .vdd_core.interface.vcc
+    .decoupling_vdd_core:    ELEC::V2::DecouplingCapacitor {
+        .capacitance      &= 4.7uF +/- 10%
+        .max_voltage >= 6.3V
+        .operating_factor &= 0.7..1
+        # Share of the 6..30 uF total output requirement.
+        .required_capacitance &= 2.5uF..10uF
+    }
+    .vdd_core.interface           ~  .decoupling_vdd_core.power
+    .vdd_core_bypass:        [3]Bypass100n
+    @for(.vdd_core_bypass, {
+        vdd_core.interface.vcc ~> .obj.cap ~> power.gnd
+    })
+
+    # ---------------------------------------------------------------- clocks
+    # 24 MHz main crystal on P1_30/P1_31 (data sheet table 35: CL 8 pF,
+    # Rm <= 80 ohm) with 4.7 pF load capacitors as on FRDM (Y1, C1, C2).
+    .xtal_24m:      ELEC::Crystal {
+        .frequency        &= 24MHz +/- 0.003%
+        .load_capacitance &= 8pF +/- 10%
+        .equivalent_series_resistance <= 80ohm
+    }
+    .xtal_24m.unnamed[0] ~  .ic.P1_30_XTAL48M_P1_30_TRIG_OUT3_CT_INP16_SCT0_OUT8_SAI0_MCLK
+    .xtal_24m.unnamed[1] ~  .ic.P1_31_EXTAL48M_P1_31_TRIG_IN4_CT_INP17_SCT0_OUT9
+    .xtal_24m.gnd        ~  .power.gnd
+    .xtal_24m_load: [2]ELEC::Capacitor
+    @for(.xtal_24m_load, {
+        .obj.capacitance &= 4.7pF +/- 0.25pF
+        .obj.max_voltage >= 6.3V
+        @trait(_, .obj): ELEC::has_package_requirements { .size &= ELEC::SMDSize.Package_0402 }
+    })
+    .xtal_24m.unnamed[0] ~> .xtal_24m_load[0] ~> .power.gnd
+    .xtal_24m.unnamed[1] ~> .xtal_24m_load[1] ~> .power.gnd
+
+    # 32.768 kHz RTC crystal on P5_0/P5_1 (VBAT domain), 4.7 pF loads as on
+    # FRDM (Y2, C100, C101). Small 3215/2012 crystals are 70 kohm ESR:
+    # firmware must set OSC32K Coarse_Amp_Gain = 01 (max ESR 70 kohm,
+    # data sheet table 37); the default gain 00 only covers 50 kohm.
+    # Abracon ABS07-32.768KHZ-7-T (LCSC C276424): 3.2 x 1.5 mm, CL 7 pF,
+    # ESR 70 kohm, +/-20 ppm. The parametric catalog has no small 32 kHz
+    # crystal, and ELEC::Crystal needs a ground pad this 2-pin part lacks.
+    .xtal_32k:      XTAL32K::Abracon_LLC_ABS07_32_768KHZ_7_T
+    .xtal_32k.OSC1 ~  .ic.P5_0_EXTAL32K_ADC1_B8_P5_0_TRIG_IN10_LPTMR0_ALT2
+    .xtal_32k.OSC2 ~  .ic.P5_1_XTAL32K_ADC1_B9_P5_1_TRIG_OUT6_LPTMR1_ALT2
+    .xtal_32k_load: [2]ELEC::Capacitor
+    @for(.xtal_32k_load, {
+        .obj.capacitance &= 4.7pF +/- 0.25pF
+        .obj.max_voltage >= 6.3V
+        @trait(_, .obj): ELEC::has_package_requirements { .size &= ELEC::SMDSize.Package_0402 }
+    })
+    .xtal_32k.OSC1 ~> .xtal_32k_load[0] ~> .power.gnd
+    .xtal_32k.OSC2 ~> .xtal_32k_load[1] ~> .power.gnd
+
+    # ------------------------------------------------- reset, boot, wake-up
+    .reset_n:      ELEC::Electrical
+    .ic.RESET_B         ~ .reset_n
+    .reset_button: PullupButton
+    .reset_button.power ~ .power
+    .reset_button.line  ~ .reset_n
+
+    # ISPMODE_N (P0_6): hold low through reset to enter the ROM ISP
+    # bootloader (USB1 / UART).
+    .isp_button: PullupButton
+    .isp_button.power ~ .power
+    .isp_button.line ~ .ic.P0_6_ISPMODE_N_TSI0_CH10_P0_6_ISPMODE_N_FC0_P2_FC1_P6_CT_INP2_HSCMP2_OUT_PDM0_DATA1
+
+    # WAKEUP (P0_23 / WUU0_IN5), the FRDM user button SW2.
+    .wakeup_button: PullupButton
+    .wakeup_button.power ~ .power
+    .wakeup_button.line  ~ .ic.P0_23_ADC0_A15_CMP2_IN2_P0_23_EWM0_OUT_b_FC1_P3_CT_INP3_FLEXIO0_D7
+
+    # ------------------------------------------------------------------- SWD
+    .swd: SwdHeader
+    .swd.power   ~ .power
+    .swd.swdio   ~ .ic.P0_0_P0_0_TMS_SWDIO_FC1_P0_CT_INP0
+    .swd.swclk   ~ .ic.P0_1_P0_1_TCLK_SWCLK_FC1_P1_CT_INP1
+    .swd.swo     ~ .ic.P0_2_P0_2_TDO_SWO_FC1_P2_CT0_MAT0_UTICK_CAP0_I3C0_PUR
+    .swd.reset_n ~ .reset_n
+
+    # ------------------------------------------------------------ USB1 (HS)
+    .ic.USB1_DP_USB1_DP     ~ .usb_hs.p.line
+    .ic.USB1_DM_USB1_DM     ~ .usb_hs.n.line
+    .usb_hs.p.reference     ~ .power
+    .usb_hs.n.reference     ~ .power
+    .ic.USB1_VBUS_USB1_VBUS ~ .usb_vbus
+    # USB1_ID is left open: device-only port (internal pull-up reads "B").
+}

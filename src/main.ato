@@ -1,45 +1,133 @@
-/// mcxn947-board - a small status-light board to explore atopile.
+/// mcxn947-board: a compact 6-layer board around the NXP MCXN947VDFT,
+/// using the FRDM-MCXN947 as its reference design. See plans/mcxn947-board.html.
 
 .ELEC: @STD::Import {
     .project &= "electronics"
     .org     &= "atopile"
 }
 
-/// A reusable status light with a logic input and local power filtering.
-.StatusIndicator: @type {
-    .power:  ELEC::ElectricPower
-    .enable: ELEC::ElectricLogic
-    .enable.reference ~ .power
-
-    .current_limit: ELEC::Resistor {
-        .resistance &= 1kohm +/- 1%
-        @trait(_): ELEC::has_package_requirements { .size &= ELEC::SMDSize.Package_0402 }
-    }
-    .led:           ELEC::LED {
-        .color &= "GREEN"
-        @trait(_): ELEC::has_package_requirements { .size &= ELEC::SMDSize.Package_0805 }
-    }
-    .bypass:        ELEC::Capacitor {
-        .capacitance &= 100nF +/- 10%
-        @trait(_): ELEC::has_package_requirements { .size &= ELEC::SMDSize.Package_0402 }
-    }
-
-    .enable.line ~> .current_limit ~> .led ~> .power.lv
-    .power.hv    ~> .bypass ~> .power.lv
+.GEOM: @STD::Import {
+    .project &= "geometry"
+    .org     &= "atopile"
 }
 
+.POWER: @STD::Import { .uri &= "power.ato" }
+.CORE: @STD::Import { .uri &= "mcu.ato" }
+.PERIPH: @STD::Import { .uri &= "peripherals.ato" }
+
 .App: @type {
-    /// The stackup describes the board manufacturing capabilities; the
-    /// board's `is_pcb` selects it as the board's one stackup.
-    .jlc_stackup: ELEC::JLC::PCB::JLC04161H_3313
-    @trait(_): ELEC::PCB::is_pcb { .stackup :=: jlc_stackup.stackup }
+    /// JLCPCB standard 6-layer 1.6 mm impedance-controlled stackup.
+    .jlc_stackup: ELEC::JLC::PCB::JLC06161H_3313
+    @trait(.pcb): ELEC::PCB::is_pcb { .stackup :=: jlc_stackup.stackup }
+    # 6-layer order: ENIG (HASL is not offered on 6 layers), 0.15/0.25 mm
+    # vias, epoxy filled and capped so they can sit in the 0.5 mm pitch BGA
+    # pads (free on 5+ layers).
+    @trait(.fabrication, .pcb): ELEC::JLC::PCB::FR4_Process {
+        .mask.color     &= "GREEN"
+        .finish.finish  &= "ENIG"
+        .vias.min_drill &= 0.15mm
+        .vias.covering  &= "EPOXY_FILLED"
+    }
+    .outline: GEOM::RectangularBoardShape {
+        .x             &= 56mm
+        .y             &= 42mm
+        .corner_radius &= 1mm
+    }
 
-    /// The board runs from a 3.3 V rail and exposes one logic input.
-    .power_3v3: ELEC::ElectricPower { .voltage &= 3.3V +/- 5% }
-    .status_enable: ELEC::ElectricLogic
-    .status_light:  StatusIndicator
+    # --------------------------------------------------------------- rails
+    .rail_5v: ELEC::V2::ElectricPowerBus { .voltage &= 4.75V..5.25V }
+    .rail_3v3: ELEC::V2::ElectricPowerBus { .voltage &= 3.3V +/- 3% }
 
-    .power_3v3     ~ .status_enable.reference
-    .power_3v3     ~ .status_light.power
-    .status_enable ~ .status_light.enable
+    # ------------------------------------------------- power and USB entry
+    .usb: POWER::UsbCDevicePort
+    .ldo: POWER::Ldo3V3
+    .usb.vbus   ~ .rail_5v.interface
+    .ldo.input  ~ .rail_5v.interface
+    .ldo.output ~ .rail_3v3.interface
+
+    # ------------------------------------------------------------ MCU core
+    .mcu: CORE::MCXN947Core
+    .mcu.power       ~ .rail_3v3.interface
+    .mcu.usb_vbus    ~ .rail_5v.interface.vcc
+    .usb.data.p.line ~ .mcu.usb_hs.p.line
+    .usb.data.n.line ~ .mcu.usb_hs.n.line
+
+    # ------------------------------------------------ Ethernet (RMII)
+    .ethernet: PERIPH::EthernetPhy
+    .ethernet.power ~ .rail_3v3.interface
+    .ethernet.ref_clk ~ .mcu.ic.P1_4_TSI0_CH4_ADC0_A20_CMP0_IN2_P1_4_FREQME_CLK_IN0_FC3_P4_FC5_P0_CT1_MAT2_SCT0_OUT0_FLEXIO0_D12_SMARTDMA_PIO0_ENET0_TX_CLK_SAI0_TXD1
+    .ethernet.tx_en ~ .mcu.ic.P1_5_TSI0_CH5_ADC0_A21_CMP0_IN3_P1_5_FREQME_CLK_IN1_FC3_P5_FC5_P1_CT1_MAT3_SCT0_OUT1_FLEXIO0_D13_SMARTDMA_PIO1_ENET0_TXEN_SAI0_RXD1
+    .ethernet.txd0 ~ .mcu.ic.P1_6_TSI0_CH6_ADC0_A22_P1_6_TRIG_IN2_FC3_P6_FC5_P2_CT_INP6_SCT0_IN0_FLEXIO0_D14_SMARTDMA_PIO2_ENET0_TXD0_SAI1_RX_BCLK_CAN1_TXD
+    .ethernet.txd1 ~ .mcu.ic.P1_7_TSI0_CH7_ADC0_A23_P1_7_TRIG_OUT2_FC5_P3_CT_INP7_SCT0_IN1_FLEXIO0_D15_SMARTDMA_PIO3_PLU_CLK_ENET0_TXD1_SAI1_RX_FS_CAN1_RXD
+    .ethernet.crs_dv ~ .mcu.ic.P1_13_TSI0_CH22_ADC1_A13_P1_13_TRIG_IN3_FC4_P5_FC3_P1_CT2_MAT3_SCT0_OUT5_FLEXIO0_D21_SMARTDMA_PIO9_PLU_OUT3_ENET0_RXDV_CAN1_TXD
+    .ethernet.rxd0 ~ .mcu.ic.P1_14_TSI0_CH23_ADC1_A14_P1_14_FC4_P6_FC3_P2_CT_INP10_SCT0_IN4_FLEXIO0_D22_SMARTDMA_PIO10_PLU_IN2_ENET0_RXD0
+    .ethernet.rxd1 ~ .mcu.ic.P1_15_TSI0_CH24_ADC1_A15_P1_15_FC3_P3_CT_INP11_SCT0_IN5_FLEXIO0_D23_SMARTDMA_PIO11_PLU_IN3_ENET0_RXD1_I3C1_PUR
+    .ethernet.mdc ~ .mcu.ic.P1_20_ADC1_A20_CMP1_IN3_P1_20_TRIG_IN2_FC5_P4_FC4_P0_CT3_MAT2_SCT0_OUT8_FLEXIO0_D28_SMARTDMA_PIO16_PLU_OUT6_ENET0_MDC_CAN1_TXD
+    .ethernet.mdio ~ .mcu.ic.P1_21_ADC1_A21_CMP2_IN3_P1_21_TRIG_OUT2_FC5_P5_FC4_P1_CT3_MAT3_SCT0_OUT9_FLEXIO0_D29_SMARTDMA_PIO17_PLU_OUT7_ENET0_MDIO_SAI1_MCLK_CAN1_RXD
+    .ethernet.reset_n ~ .mcu.ic.P5_8_ADC1_B16_P5_8_TRIG_OUT7_TAMPER6
+
+    # ---------------------------------------------------- CAN FD (CAN0)
+    .can: PERIPH::CanFd
+    .can.power ~ .rail_3v3.interface
+    .can.power_5v ~ .rail_5v.interface
+    .can.txd ~ .mcu.ic.P1_10_CAN_TXD_TSI0_CH19_ADC1_A10_P1_10_TRACE_DATA2_FC4_P2_FC5_P6_CT2_MAT0_SCT0_IN2_FLEXIO0_D18_SMARTDMA_PIO6_PLU_IN0_ENET0_TXER_CAN0_TXD
+    .can.rxd ~ .mcu.ic.P1_11_CAN_RXD_TSI0_CH20_ADC1_A11_P1_11_TRACE_DATA3_FC4_P3_CT2_MAT1_SCT0_IN3_FLEXIO0_D19_SMARTDMA_PIO7_PLU_IN1_ENET0_RX_CLK_I3C1_PUR_CAN0_RXD
+
+    # --------------------------------------------------- microSD (uSDHC0)
+    .sd: PERIPH::MicroSd
+    .sd.power ~ .rail_3v3.interface
+    .sd.dat1 ~ .mcu.ic.P2_2_P2_2_CLKOUT_FC9_P3_uSDHC0_D1_SCT0_OUT0_PWM1_A2_FLEXIO0_D10_SMARTDMA_PIO22_FLEXSPI0_B_SS0_b_SINC0_MCLK0_SAI0_TXD0_ESPI0_CSn
+    .sd.dat0 ~ .mcu.ic.P2_3_P2_3_FC9_P1_uSDHC0_D0_SCT0_OUT1_PWM1_B2_FLEXIO0_D11_SMARTDMA_PIO23_FLEXSPI0_B_SCLK_SINC0_MBIT0_SAI0_RXD0_ESPI0_CLK
+    .sd.clk ~ .mcu.ic.P2_4_P2_4_FC9_P0_uSDHC0_CLK_SCT0_OUT2_PWM1_A1_FLEXIO0_D12_SMARTDMA_PIO24_FLEXSPI0_B_DATA0_SINC0_MCLK1_SAI0_RXD1_ESPI0_DATA0
+    .sd.cmd ~ .mcu.ic.P2_5_P2_5_TRIG_OUT3_FC9_P2_uSDHC0_CMD_SCT0_OUT3_PWM1_B1_FLEXIO0_D13_SMARTDMA_PIO25_FLEXSPI0_B_DATA1_SINC0_MBIT1_SAI0_TXD1_ESPI0_DATA1
+    .sd.dat3 ~ .mcu.ic.P2_6_P2_6_TRIG_IN4_FC9_P4_uSDHC0_D3_SCT0_OUT4_PWM1_A0_FLEXIO0_D14_SMARTDMA_PIO26_FLEXSPI0_B_DATA2_SINC0_MCLK2_SAI0_TX_BCLK_ESPI0_DATA2
+    .sd.dat2 ~ .mcu.ic.P2_7_P2_7_TRIG_IN5_FC9_P5_uSDHC0_D2_SCT0_OUT5_PWM1_B0_FLEXIO0_D15_SMARTDMA_PIO27_FLEXSPI0_B_DATA3_SINC0_MBIT2_SAI0_TX_FS_ESPI0_DATA3
+    .sd.cd_n ~ .mcu.ic.P2_1_P2_1_TRACE_CLK_uSDHC0_D4_SCT0_IN1_PWM1_B3_FLEXIO0_D9_SMARTDMA_PIO21_FLEXSPI0_B_DQS_SINC0_MCLK_OUT0_SAI0_RX_FS_ESPI0_NOTIFY
+
+    # ---------------------------------------------- QSPI flash (FlexSPI0 A)
+    .flash: PERIPH::QspiFlash
+    .flash.power ~ .rail_3v3.interface
+    .flash.cs_n ~ .mcu.ic.P3_0_P3_0_TRIG_IN0_FC7_P3_CT_INP16_PWM0_A0_FLEXIO0_D8_SMARTDMA_PIO0_FLEXSPI0_A_SS0_b_PF_QSPI_CS0_DIS
+    .flash.sclk ~ .mcu.ic.P3_7_P3_7_FC6_P6_FC7_P1_CT4_MAT3_PWM0_B1_FLEXIO0_D15_SMARTDMA_PIO7_FLEXSPI0_A_SCLK_SIM0_VCCEN_SAI0_MCLK_PF_QSPI_SCKIN
+    .flash.io0 ~ .mcu.ic.P3_8_P3_8_FC6_P4_FC7_P0_CT_INP4_PWM0_A2_FLEXIO0_D16_SMARTDMA_PIO8_FLEXSPI0_A_DATA0_SIM0_PD_SAI0_TX_BCLK_PF_QSPI_DATA0
+    .flash.io1 ~ .mcu.ic.P3_9_P3_9_FC6_P5_FC7_P2_CT_INP5_PWM0_B2_FLEXIO0_D17_SMARTDMA_PIO9_FLEXSPI0_A_DATA1_SIM0_RST_SAI0_TX_FS_PF_QSPI_DATA1
+    .flash.io2 ~ .mcu.ic.P3_10_P3_10_FC6_P2_FC7_P4_CT1_MAT0_PWM0_A3_FLEXIO0_D18_SMARTDMA_PIO10_FLEXSPI0_A_DATA2_SIM0_CLK_SAI0_TXD0_PF_QSPI_DATA2
+    .flash.io3 ~ .mcu.ic.P3_11_P3_11_FC6_P3_FC7_P5_CT1_MAT1_PWM0_B3_FLEXIO0_D19_SMARTDMA_PIO11_FLEXSPI0_A_DATA3_SIM0_IO_SAI0_RXD0_PF_QSPI_DATA3
+
+    # ---------------------------------------------------------- RGB LED
+    .rgb: PERIPH::RgbLed
+    .rgb.power ~ .rail_3v3.interface
+    .rgb.red_n ~ .mcu.ic.P0_10_ADC0_B10_P0_10_FC0_P6_CT0_MAT0_FLEXIO0_D2
+    .rgb.green_n ~ .mcu.ic.P0_27_ADC0_B19_P0_27_FC1_P3_CT0_MAT3
+    .rgb.blue_n ~ .mcu.ic.P1_2_SPI_SDI_TSI0_CH2_ADC0_A18_CMP2_IN0_P1_2_TRIG_OUT0_FC3_P2_FC4_P6_CT1_MAT0_SCT0_IN6_FLEXIO0_D10_ENET0_MDC_SAI1_TXD0_CAN0_TXD
+
+    # ---------------------------------------- FlexIO LCD header (FRDM J8)
+    .lcd: PERIPH::FlexioLcdHeader
+    .lcd.power ~ .rail_3v3.interface
+    .lcd.i2c_sda ~ .mcu.ic.P4_0_P4_0_TRIG_IN6_FC2_P0_CT_INP16_SMARTDMA_PIO24_PLU_IN0_SINC0_MCLK3
+    .lcd.i2c_scl ~ .mcu.ic.P4_1_P4_1_TRIG_IN7_FC2_P1_CT_INP17_SMARTDMA_PIO25_PLU_IN1
+    .lcd.blk ~ .mcu.ic.P4_5_P4_5_FC2_P5_CT_INP15_SMARTDMA_PIO29_PLU_IN5_SINC0_MBIT4
+    .lcd.int_n ~ .mcu.ic.P4_6_P4_6_TRIG_OUT4_FC2_P6_CT_INP18_SMARTDMA_PIO30_PLU_CLK
+    .lcd.rst_n ~ .mcu.ic.P4_7_P4_7_CT_INP19_SMARTDMA_PIO31
+    .lcd.dc ~ .mcu.ic.P0_7_CMP2_IN1_P0_7_FC0_P3_CT_INP3
+    .lcd.rd_n ~ .mcu.ic.P0_8_ADC0_B8_P0_8_FC0_P4_CT_INP0_FLEXIO0_D0
+    .lcd.wr_n ~ .mcu.ic.P0_9_ADC0_B9_P0_9_FC0_P5_CT_INP1_FLEXIO0_D1
+    .lcd.cs_n ~ .mcu.ic.P0_12_ADC0_B12_NVM_TM0_P0_12_FC1_P4_FC0_P0_CT0_MAT2_FLEXIO0_D4
+    .lcd.te ~ .mcu.ic.P0_13_ADC0_B13_NVM_TM1_P0_13_FC1_P5_FC0_P1_CT0_MAT3_FLEXIO0_D5
+    .lcd.d[0] ~ .mcu.ic.P2_8_P2_8_TRACE_DATA0_uSDHC0_D7_SCT0_IN2_PWM1_X0_FLEXIO0_D16_SMARTDMA_PIO28_FLEXSPI0_B_DATA4_SINC0_MCLK3_SAI1_TXD0
+    .lcd.d[1] ~ .mcu.ic.P2_9_P2_9_TRACE_DATA1_uSDHC0_D6_SCT0_IN3_PWM1_X1_FLEXIO0_D17_SMARTDMA_PIO29_FLEXSPI0_B_DATA5_SINC0_MBIT3_SAI1_RXD0
+    .lcd.d[2] ~ .mcu.ic.P2_10_P2_10_TRACE_DATA2_SCT0_IN4_PWM1_X2_FLEXIO0_D18_SMARTDMA_PIO31_FLEXSPI0_B_DATA6_SINC0_MCLK4_SAI1_RXD1
+    .lcd.d[3] ~ .mcu.ic.P2_11_P2_11_TRACE_DATA3_SCT0_IN5_PWM1_X3_FLEXIO0_D19_SMARTDMA_PIO30_FLEXSPI0_B_DATA7_SINC0_MBIT4_SAI1_TXD1
+    .lcd.d[4] ~ .mcu.ic.P4_12_USB0_VBUS_DET_OPAMP0_INP0_ADC0_A5_ADC1_A5_P4_12_USB0_VBUS_DET_FC2_P0_CT4_MAT0_FLEXIO0_D20_PLU_OUT0_SINC0_MCLK0_CAN0_RXD
+    .lcd.d[5] ~ .mcu.ic.P4_13_OPAMP0_INP1_ADC0_B5_ADC1_B5_P4_13_TRIG_IN8_FC2_P1_USB1_OTGn_ID_CT4_MAT1_FLEXIO0_D21_PLU_OUT1_SINC0_MBIT0_CAN0_TXD
+    .lcd.d[6] ~ .mcu.ic.P4_14_P4_14_CT4_MAT2_FLEXIO0_D22_PLU_OUT2
+    .lcd.d[7] ~ .mcu.ic.P4_15_OPAMP0_OUT_ADC0_A1_CMP0_IN4P_P4_15_TRIG_OUT4_USB1_VBUSVALID_EXT_CT4_MAT3_FLEXIO0_D23_PLU_OUT3_SINC0_MCLK_OUT0_CAN1_RXD
+    .lcd.d[8] ~ .mcu.ic.P4_16_OPAMP1_INP0_ADC0_A6_P4_16_FC2_P2_USB1_OTGn_PWR_CT3_MAT0_FLEXIO0_D24_PLU_OUT4_SINC0_MCLK1_CAN1_TXD
+    .lcd.d[9] ~ .mcu.ic.P4_17_OPAMP1_INP1_ADC0_B6_P4_17_TRIG_IN9_FC2_P3_USB1_OTGn_OC_CT3_MAT1_FLEXIO0_D25_PLU_OUT5_SINC0_MBIT1
+    .lcd.d[10] ~ .mcu.ic.P4_18_P4_18_CT3_MAT2_FLEXIO0_D26_PLU_OUT6
+    .lcd.d[11] ~ .mcu.ic.P4_19_OPAMP1_OUT_ADC0_B1_CMP1_IN4P_P4_19_TRIG_OUT5_CT3_MAT3_FLEXIO0_D27_PLU_OUT7_SINC0_MCLK_OUT1
+    .lcd.d[12] ~ .mcu.ic.P4_20_OPAMP2_INP0_ADC1_A6_P4_20_TRIG_IN8_FC2_P4_CT2_MAT0_FLEXIO0_D28_SINC0_MCLK2
+    .lcd.d[13] ~ .mcu.ic.P4_21_OPAMP2_INP1_ADC1_B6_P4_21_TRIG_IN9_FC2_P5_CT2_MAT1_FLEXIO0_D29_SINC0_MBIT2
+    .lcd.d[14] ~ .mcu.ic.P4_22_P4_22_CT2_MAT2_FLEXIO0_D30
+    .lcd.d[15] ~ .mcu.ic.P4_23_OPAMP2_OUT_ADC0_A2_ADC0_B2_ADC1_B3_CMP2_IN4P_P4_23_TRIG_OUT5_FC2_P6_CT2_MAT3_FLEXIO0_D31_SINC0_MCLK_OUT2
 }

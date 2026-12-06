@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>ModuCore N1</title>
+<meta name="ato:doc" content="1">
+<meta name="ato:kind" content="plan">
+<meta name="ato:status" content="in-progress">
+<meta name="ato:fact" content="Product: ModuCore N1, the first ModuCore controller">
+<meta name="ato:fact" content="MCU: NXP MCXN947 (dual Cortex-M33, 150 MHz, 2 MB flash, 512 KB RAM)">
+<meta name="ato:fact" content="Reference: NXP FRDM-MCXN947">
+<meta name="ato:fact" content="Power + USB: one shared USB-C (5 V in, HS data)">
+<meta name="ato:fact" content="Debug: SWD header">
+<meta name="ato:fact" content="Package: VFBGA-184 (MCXN947VDFT)">
+<meta name="ato:fact" content="PCB: 6 layers, compact outline">
+<meta name="ato:fact" content="MCU sourcing: consigned to JLC">
+
+<p class="lead">ModuCore N1 is the first controller in the ModuCore modular platform, built around the NXP MCXN947. It keeps the FRDM-MCXN947 connectivity and uses an external SWD probe in place of the onboard debugger.</p>
+<p class="waiting">Go-ahead to re-route the BGA centre for the last 4 connections.</p>
+<ol class="phases">
+  <li><b>Plan</b>Done</li>
+  <li><b>Schematic</b>Done</li>
+  <li class="now"><b>Layout</b>4 connections left</li>
+  <li><b>Order</b>Later</li>
+</ol>
+
+<section>
+  <h2>Objectives</h2>
+  <ul>
+    <li>Run the MCXN947 from USB-C 5 V, with supply, clocks and decoupling following the FRDM-MCXN947 reference.</li>
+    <li>Provide high-speed USB, 10/100 Ethernet, CAN FD, microSD, QSPI flash, an LCD header, an RGB LED and buttons.</li>
+    <li>Program and debug over an SWD header, and keep the FRDM pin assignments so MCUXpresso SDK examples run unchanged.</li>
+    <li>Fit everything on a compact 6-layer board, as small as the parts and connectors allow.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Approach</h2>
+  <p>Each feature is its own reusable block, wired to the MCU in <code>src/main.ato</code> on the same pins the FRDM uses. Peripheral parts follow the FRDM schematic unless JLC stock forces a swap. One USB-C connector carries 5 V power and high-speed USB data, and a regulator makes 3.3 V for the MCU and peripherals. The MCXN947VDFT (VFBGA-184) sits in the middle of a 6-layer stackup, with connectors on the edges around it.</p>
+</section>
+
+<section>
+  <h2>Architecture</h2>
+  <table>
+    <thead><tr><th>Block</th><th>MCU interface</th><th>Notes</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>Power</td><td>—</td><td>USB-C 5 V in, 3.3 V regulator, MCU supply decoupling</td><td data-status>done</td></tr>
+      <tr><td>MCU core</td><td>—</td><td>MCXN947, crystals, reset, ISP and wake buttons</td><td data-status>done</td></tr>
+      <tr><td>SWD header</td><td>SWD + SWO</td><td>10-pin Cortex debug, for MCU-Link or J-Link</td><td data-status>done</td></tr>
+      <tr><td>USB high-speed</td><td>USB1 HS</td><td>Same USB-C as the power input, with ESD protection</td><td data-status>done</td></tr>
+      <tr><td>Ethernet</td><td>RMII + MDIO</td><td>10/100 PHY, RJ45 MagJack with built-in magnetics</td><td data-status>done</td></tr>
+      <tr><td>CAN FD</td><td>FlexCAN</td><td>TJA1057GTK/3, split termination, 3-pin header</td><td data-status>done</td></tr>
+      <tr><td>microSD</td><td>uSDHC</td><td>Hirose DM3AT push-push socket with detect</td><td data-status>done</td></tr>
+      <tr><td>QSPI flash</td><td>FlexSPI</td><td>W25Q64JV quad NOR, as FRDM U8</td><td data-status>done</td></tr>
+      <tr><td>LCD header</td><td>FlexIO 16-bit</td><td>FRDM J8 pinout, 2×14 2.54 mm</td><td data-status>done</td></tr>
+      <tr><td>RGB LED + buttons</td><td>GPIO</td><td>Common-anode RGB LED; buttons in MCU core</td><td data-status>done</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>Decisions</h2>
+  <ul>
+    <li>No Arduino, mikroBUS or camera headers.</li>
+    <li>Ethernet keeps P1_4–P1_7 and CAN0 keeps P1_10/P1_11; no solder-jumper sharing.</li>
+    <li>The LCD header uses FRDM J8's FlexIO pins, which clash with nothing else.</li>
+    <li>Brand: ModuCore, with this board as ModuCore N1. Planned later products: RT, AI, Fan, Air, Energy and Studio. Back silkscreen reads "ModuCore N1 / Rev A 2026". First trademark check: MODUCORE is registered in Canada for modular-building software (class 42); moducore.com (construction ERP) and moducore.ai (GPU cloud) are taken. No electronics filing found yet; a full US/EU/India search is still needed.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Risks</h2>
+  <table>
+    <thead><tr><th>Risk</th><th>Note</th></tr></thead>
+    <tbody>
+      <tr class="warn"><td>MCU stock</td><td>MCXN947VDFT (C22386957) shows 0 stock at JLC. We buy the chips elsewhere and consign them to JLC, which adds lead time to the first order.</td></tr>
+      <tr class="warn"><td>BGA fan-out</td><td>VFBGA-184 at 9×9 mm needs fine vias to escape the inner balls; check the ball pitch against JLC 6-layer via rules.</td></tr>
+      <tr><td>Compact size</td><td>RJ45, USB-C, microSD and the LCD header set most of the board outline.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+</html>

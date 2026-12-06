@@ -1,0 +1,132 @@
+/// Power and USB entry: one USB-C receptacle carries 5 V in and USB 2.0
+/// high-speed data to the MCU. A 700 mA LDO makes the 3.3 V system rail,
+/// following the FRDM-MCXN947 "SYSTEM POWER" sheet (XC6227C331PR-G).
+
+.ELEC: @STD::Import {
+    .org     &= "atopile"
+    .project &= "electronics"
+}
+
+.USBC: @STD::Import {
+    .org     &= "jlc"
+    .project &= "C165948"
+}
+
+.ESD: @STD::Import {
+    .org     &= "jlc"
+    .project &= "C7519"
+}
+
+.LDO: @STD::Import {
+    .org     &= "jlc"
+    .project &= "C6035451"
+}
+
+/// USB-C sink (UFP) receptacle: Rd pull-downs on CC1/CC2 advertise a
+/// device, D+/D- from both plug orientations are joined, and a USBLC6-2SC6
+/// clamps the data lines and VBUS next to the connector.
+.UsbCDevicePort: @type {
+    /// 5 V from the host. Return is the board ground.
+    .vbus: ELEC::V2::ElectricPowerInterface
+    /// USB 2.0 data pair, routed as a 90 ohm differential pair.
+    .data: ELEC::V2::DifferentialSignal
+
+    .receptacle: USBC::Korean_Hroparts_Elec_TYPE_C_31_M_12
+    .esd:        ESD::STMicroelectronics_USBLC6_2SC6
+
+    # Power and ground, both plug orientations; shell to ground.
+    .receptacle.VBUS_A4B9 ~ .vbus.vcc
+    .receptacle.VBUS_B4A9 ~ .vbus.vcc
+    .receptacle.GND_A1B12 ~ .vbus.gnd
+    .receptacle.GND_B1A12 ~ .vbus.gnd
+    .receptacle.EH_1      ~ .vbus.gnd
+    .receptacle.EH_2      ~ .vbus.gnd
+    .receptacle.EH_3      ~ .vbus.gnd
+    .receptacle.EH_4      ~ .vbus.gnd
+
+    # USB 2.0 data: both orientations joined at the receptacle.
+    .receptacle.DP1   ~ .data.p.line
+    .receptacle.DP2   ~ .data.p.line
+    .receptacle.DN1   ~ .data.n.line
+    .receptacle.DN2   ~ .data.n.line
+    .data.p.reference ~ .vbus
+    .data.n.reference ~ .vbus
+
+    # Rd = 5.1 kohm on each CC line: a default-USB-power sink.
+    .cc1_rd: ELEC::Resistor {
+        .resistance &= 5.1kohm +/- 1%
+        @trait(_): ELEC::has_package_requirements { .size &= ELEC::SMDSize.Package_0402 }
+    }
+    .cc2_rd: ELEC::Resistor {
+        .resistance &= 5.1kohm +/- 1%
+        @trait(_): ELEC::has_package_requirements { .size &= ELEC::SMDSize.Package_0402 }
+    }
+    .receptacle.CC1 ~> .cc1_rd ~> .vbus.gnd
+    .receptacle.CC2 ~> .cc2_rd ~> .vbus.gnd
+
+    # USBLC6-2SC6 (ST DS4227): 1/6 = I/O1, 3/4 = I/O2, 5 = VBUS, 2 = GND.
+    # The pads are flow-through; both pads of a channel sit on one net.
+    .esd.'1' ~ .data.p.line
+    .esd.'6' ~ .data.p.line
+    .esd.'3' ~ .data.n.line
+    .esd.'4' ~ .data.n.line
+    .esd.'5' ~ .vbus.vcc
+    .esd.'2' ~ .vbus.gnd
+
+    # Local VBUS bypass. Total VBUS capacitance stays under the 10 uF
+    # USB 2.0 limit with the LDO input capacitor.
+    .vbus_bypass: ELEC::Capacitor {
+        .capacitance &= 100nF +/- 10%
+        .max_voltage >= 16V
+        @trait(_): ELEC::has_package_requirements { .size &= ELEC::SMDSize.Package_0402 }
+    }
+    .vbus.vcc ~> .vbus_bypass ~> .vbus.gnd
+}
+
+/// 5 V to 3.3 V, 700 mA LDO (Torex XC6227C331PR-G, SOT-89-5), as on FRDM.
+/// Datasheet: CIN >= 1 uF, CL >= 2.2 uF ceramic for VOUT 2.5..5 V.
+.Ldo3V3: @type {
+    .input:  ELEC::V2::ElectricPowerInterface
+    .output: ELEC::V2::ElectricPowerInterface
+
+    .regulator: LDO::Torex_Semicon_XC6227C331PR_G
+    .regulator.VIN  ~ .input.vcc
+    .regulator.CE   ~ .input.vcc
+    .regulator.VSS  ~ .input.gnd
+    .regulator.VOUT ~ .output.vcc
+    .input.gnd      ~ .output.gnd
+
+    .decoupling_input:  ELEC::V2::DecouplingCapacitor {
+        .capacitance          &= 4.7uF +/- 10%
+        .max_voltage >= 10V
+        .operating_factor     &= 0.5..1
+        .required_capacitance &= 1uF..10uF
+    }
+    .decoupling_output: ELEC::V2::DecouplingCapacitor {
+        .capacitance          &= 4.7uF +/- 10%
+        .max_voltage >= 10V
+        .operating_factor     &= 0.6..1
+        .required_capacitance &= 2.2uF..100uF
+    }
+    .input  ~ .decoupling_input.power
+    .output ~ .decoupling_output.power
+    @trait(.input_site, .decoupling_input.capacitor):   ELEC::V2::decouples_pins {
+        .device_vcc_pin :=: regulator.VIN
+        .device_gnd_pin :=: regulator.VSS
+    }
+    @trait(.output_site, .decoupling_output.capacitor): ELEC::V2::decouples_pins {
+        .device_vcc_pin :=: regulator.VOUT
+        .device_gnd_pin :=: regulator.VSS
+    }
+
+    # Power-good indicator on the 3.3 V rail.
+    .power_led_resistor: ELEC::Resistor {
+        .resistance &= 1kohm +/- 5%
+        @trait(_): ELEC::has_package_requirements { .size &= ELEC::SMDSize.Package_0402 }
+    }
+    .power_led:          ELEC::LED {
+        .color &= "GREEN"
+        @trait(_): ELEC::has_package_requirements { .size &= ELEC::SMDSize.Package_0603 }
+    }
+    .output.vcc ~> .power_led_resistor ~> .power_led ~> .output.gnd
+}
