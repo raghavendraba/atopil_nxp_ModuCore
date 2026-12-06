@@ -15,12 +15,16 @@
 <meta name="ato:fact" content="MCU sourcing: consigned to JLC">
 
 <p class="lead">ModuCore N1 is the first controller in the ModuCore modular platform, built around the NXP MCXN947. It keeps the FRDM-MCXN947 connectivity and uses an external SWD probe in place of the onboard debugger.</p>
-<p class="waiting">Go-ahead to re-route the BGA centre for the last 4 connections.</p>
+<p class="waiting">Review of the outputs before the first order: CAN termination and LCD header pinout to confirm.</p>
+<aside><ato-block title="Docs"><ul>
+  <li><a href="../docs/schematic-reference.html" data-icon="file-text" data-color="blue">Schematic reference</a><small>Every part and pin, by block</small></li>
+  <li><a href="../exports/README.md" data-icon="factory" data-color="orange">Exports</a><small>Gerber, ODB++, BOM, CPL, netlist, images</small></li>
+</ul></ato-block></aside>
 <ol class="phases">
   <li><b>Plan</b>Done</li>
   <li><b>Schematic</b>Done</li>
-  <li class="now"><b>Layout</b>4 connections left</li>
-  <li><b>Order</b>Later</li>
+  <li><b>Layout</b>Routed, 0 DRC errors</li>
+  <li class="now"><b>Order</b>Outputs ready for review</li>
 </ol>
 
 <section>
@@ -83,7 +87,7 @@
       <tr class="group"><td colspan="3">Straps and supplies</td></tr>
       <tr><td>RXD2/RMIISEL</td><td>4.7 kΩ to 3.3 V (RMII)</td><td>rmiisel_pullup</td></tr>
       <tr><td>TXD2, TXD3</td><td>4.7 kΩ to GND</td><td>txd2/3_pulldown</td></tr>
-      <tr><td>nINT</td><td>10 kΩ to 3.3 V (not routed)</td><td>nint_pullup</td></tr>
+      <tr><td>nINT</td><td>10 kΩ to 3.3 V (not routed to the MCU)</td><td>nint_pullup</td></tr>
       <tr><td>RBIAS</td><td>12.1 kΩ 1 % to GND</td><td>rbias</td></tr>
       <tr><td>VDD1A, VDD2A</td><td>VDDA (3.3 V via ferrite bead); 2 × 100 nF + 1 µF</td><td>vdda_bead, bypass caps</td></tr>
       <tr><td>VDDIO</td><td>3.3 V; 100 nF</td><td>vddio_bypass</td></tr>
@@ -109,7 +113,7 @@
     <thead><tr><th>Risk</th><th>Note</th></tr></thead>
     <tbody>
       <tr class="warn"><td>MCU stock</td><td>MCXN947VDFT (C22386957) shows 0 stock at JLC. We buy the chips elsewhere and consign them to JLC, which adds lead time to the first order.</td></tr>
-      <tr class="warn"><td>BGA fan-out</td><td>VFBGA-184 at 9×9 mm needs fine vias to escape the inner balls; check the ball pitch against JLC 6-layer via rules.</td></tr>
+      <tr class="warn"><td>BGA fan-out</td><td>The inner balls escape through via-in-pad (vcc at H10, L7, R12). Quote this with JLC as filled and capped vias (POFV).</td></tr>
       <tr><td>Compact size</td><td>RJ45, USB-C, microSD and the LCD header set most of the board outline.</td></tr>
     </tbody>
   </table>

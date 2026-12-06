@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>ModuCore N1 schematic reference</title>
+<meta name="ato:doc" content="1">
+<meta name="ato:kind" content="report">
+<meta name="ato:status" content="active">
+<meta name="ato:fact" content="Board: ModuCore N1 rev A">
+<meta name="ato:fact" content="Parts: 126">
+<meta name="ato:fact" content="Nets: 193">
+
+<p class="lead">Every part and every pin connection of the ModuCore N1, grouped by circuit block. Generated from the design by <code>scripts/export_docs.py</code>; readable without atopile.</p>
+
+<aside><ato-block title="Blocks"><ul>
+<li><a href="#usb">USB-C input and protection</a><small>5 parts</small></li>
+<li><a href="#ldo">Power: 5 V to 3.3 V</a><small>5 parts</small></li>
+<li><a href="#mcu">MCU: NXP MCXN947 core, clocks, debug, boot</a><small>45 parts</small></li>
+<li><a href="#ethernet">Ethernet: LAN8741A PHY and RJ45</a><small>36 parts</small></li>
+<li><a href="#can">CAN FD: TJA1057 transceiver</a><small>12 parts</small></li>
+<li><a href="#sd">microSD card</a><small>9 parts</small></li>
+<li><a href="#flash">QSPI flash</a><small>6 parts</small></li>
+<li><a href="#rgb">RGB LED</a><small>4 parts</small></li>
+<li><a href="#lcd">LCD header</a><small>4 parts</small></li>
+</ul></ato-block></aside>
+
+<section>
+  <h2>How to read this</h2>
+  <ul>
+    <li><b>Role (source)</b> is the part's name in the design source (<code>src/*.ato</code>), which says what it does, e.g. <code>term_rxp.r</code> = RX+ termination resistor.</li>
+    <li><b>Connects to</b> lists every other pin on the same net as <code>REF.pad</code>. Ground and supply nets are summarised.</li>
+    <li>The full netlist is in <code>exports/netlist/</code> (Protel <code>.net</code> and CSV).</li>
+  </ul>
+</section>
+
+<section id="usb">
+  <h2>USB-C input and protection</h2>
+  <h3>Parts</h3>
+  <table data-rows="all">
+    <thead><tr><th>Ref</th><th>Role (source)</th><th>Value</th><th>Part number</th><th>Maker</th><th>LCSC</th><th>Package</th></tr></thead>
+    <tbody>
+      <tr><td>C57</td><td><code>vbus_bypass</code></td><td>100nF ±10% 50V X7R</td><td>CL05B104KB5NNNC</td><td>Samsung Electro-Mechanics</td><td>C960916</td><td>0402</td></tr>
+      <tr><td>D4</td><td><code>esd</code></td><td></td><td>USBLC6-2SC6</td><td>STMicroelectronics</td><td>C7519</td><td></td></tr>
+      <tr><td>R44</td><td><code>cc1_rd</code></td><td>5.1kΩ ±1% 62.5mW 50V</td><td>0402WGF5101TCE</td><td>UNI-ROYAL</td><td>C25905</td><td>0402</td></tr>
+      <tr><td>R45</td><td><code>cc2_rd</code></td><td>5.1kΩ ±1% 62.5mW 50V</td><td>0402WGF5101TCE</td><td>UNI-ROYAL</td><td>C25905</td><td>0402</td></tr>
+      <tr><td>USBC1</td><td><code>receptacle</code></td><td></td><td>TYPE-C-31-M-12</td><td>Korean Hroparts Elec</td><td>C165948</td><td></td></tr>
+    </tbody>
+  </table>
+  <h3>USBC1: TYPE-C-31-M-12 pin connections</h3>
+  <table data-rows="20">
+    <thead><tr><th>Pad</th><th>Pin name</th><th>Net</th><th>Connects to</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>EH_1</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>2</td><td>EH_2</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>3</td><td>EH_3</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>4</td><td>EH_4</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>A1B12</td><td>GND_A1B12</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>A4B9</td><td>VBUS_A4B9</td><td>vbus_bypass-power-vcc</td><td>C4.1, C5.1, C20.1, C57.1, D4.5, U1.3, U4.1, U4.4, U5.U14, USBC1.B4A9</td></tr>
+      <tr><td>A5</td><td>CC1</td><td>A5</td><td>R44.1</td></tr>
+      <tr><td>A6</td><td>DP1</td><td>USB1_DP_USB1_DP</td><td>D4.1, D4.6, U5.R13, USBC1.B6</td></tr>
+      <tr><td>A7</td><td>DN1</td><td>USB1_DM_USB1_DM</td><td>D4.3, D4.4, U5.R14, USBC1.B7</td></tr>
+      <tr><td>A8</td><td>SBU1</td><td>A8</td><td></td></tr>
+      <tr><td>B1A12</td><td>GND_B1A12</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>B4A9</td><td>VBUS_B4A9</td><td>vbus_bypass-power-vcc</td><td>C4.1, C5.1, C20.1, C57.1, D4.5, U1.3, U4.1, U4.4, U5.U14, USBC1.A4B9</td></tr>
+      <tr><td>B5</td><td>CC2</td><td>B5</td><td>R45.1</td></tr>
+      <tr><td>B6</td><td>DP2</td><td>USB1_DP_USB1_DP</td><td>D4.1, D4.6, U5.R13, USBC1.A6</td></tr>
+      <tr><td>B7</td><td>DN2</td><td>USB1_DM_USB1_DM</td><td>D4.3, D4.4, U5.R14, USBC1.A7</td></tr>
+      <tr><td>B8</td><td>SBU2</td><td>B8</td><td></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="ldo">
+  <h2>Power: 5 V to 3.3 V</h2>
+  <h3>Parts</h3>
+  <table data-rows="all">
+    <thead><tr><th>Ref</th><th>Role (source)</th><th>Value</th><th>Part number</th><th>Maker</th><th>LCSC</th><th>Package</th></tr></thead>
+    <tbody>
+      <tr><td>C20</td><td><code>decoupling_input.capacitor</code></td><td>4.7µF ±10% 10V X5R</td><td>CL10A475KP8NNNC</td><td>Samsung Electro-Mechanics</td><td>C1705</td><td></td></tr>
+      <tr><td>C21</td><td><code>decoupling_output.capacitor</code></td><td>4.7µF ±10% 10V X5R</td><td>CL10A475KP8NNNC</td><td>Samsung Electro-Mechanics</td><td>C1705</td><td></td></tr>
+      <tr><td>D2</td><td><code>power_led</code></td><td>GREEN</td><td>19-21SYGD/S530-E2/TR8</td><td>Everlight Elec</td><td>C264449</td><td>0603</td></tr>
+      <tr><td>R31</td><td><code>power_led_resistor</code></td><td>1kΩ ±5% 62.5mW 50V</td><td>RC-02K102JT</td><td>FH</td><td>C140196</td><td>0402</td></tr>
+      <tr><td>U4</td><td><code>regulator</code></td><td></td><td>XC6227C331PR-G</td><td>Torex Semicon</td><td>C6035451</td><td></td></tr>
+    </tbody>
+  </table>
+  <h3>U4: XC6227C331PR-G pin connections</h3>
+  <table data-rows="20">
+    <thead><tr><th>Pad</th><th>Pin name</th><th>Net</th><th>Connects to</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>CE</td><td>vbus_bypass-power-vcc</td><td>C4.1, C5.1, C20.1, C57.1, D4.5, U1.3, U4.4, U5.U14, USBC1.A4B9, USBC1.B4A9</td></tr>
+      <tr><td>2</td><td>VSS</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>3</td><td>NC</td><td>ldo.regulator-NC</td><td></td></tr>
+      <tr><td>4</td><td>VIN</td><td>vbus_bypass-power-vcc</td><td>C4.1, C5.1, C20.1, C57.1, D4.5, U1.3, U4.1, U5.U14, USBC1.A4B9, USBC1.B4A9</td></tr>
+      <tr><td>5</td><td>VOUT</td><td>vcc</td><td>71 pins (power/ground net)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="mcu">
+  <h2>MCU: NXP MCXN947 core, clocks, debug, boot</h2>
+  <h3>Parts</h3>
+  <table data-rows="all">
+    <thead><tr><th>Ref</th><th>Role (source)</th><th>Value</th><th>Part number</th><th>Maker</th><th>LCSC</th><th>Package</th></tr></thead>
+    <tbody>
+      <tr><td>C22</td><td><code>decoupling_dcdc_output.capacitor</code></td><td>6.8µF ±10% 10V X7R</td><td>C2012X7R1A685KT000E</td><td>TDK</td><td>C445708</td><td>0805</td></tr>
+      <tr><td>C23</td><td><code>decoupling_vdd_core.capacitor</code></td><td>4.7µF ±10% 10V X5R</td><td>CL10A475KP8NNNC</td><td>Samsung Electro-Mechanics</td><td>C1705</td><td></td></tr>
+      <tr><td>C24</td><td><code>decoupling_vdd_dcdc.capacitor</code></td><td>4.7µF ±10% 10V X5R</td><td>CL10A475KP8NNNC</td><td>Samsung Electro-Mechanics</td><td>C1705</td><td></td></tr>
+      <tr><td>C25</td><td><code>decoupling_vdd_sys.capacitor</code></td><td>2.2µF ±10% 16V X5R</td><td>CL05A225KO5NQNC</td><td>Samsung Electro-Mechanics</td><td>C170151</td><td></td></tr>
+      <tr><td>C26</td><td><code>isp_button.debounce</code></td><td>100nF ±10% 10V X7R</td><td>GRM155R71A104KA01D</td><td>Murata Electronics</td><td>C71687</td><td>0402</td></tr>
+      <tr><td>C27</td><td><code>reset_button.debounce</code></td><td>100nF ±10% 10V X7R</td><td>GRM155R71A104KA01D</td><td>Murata Electronics</td><td>C71687</td><td>0402</td></tr>
+      <tr><td>C28</td><td><code>vdd_ana_bypass.cap</code></td><td>100nF ±10% 10V X7R</td><td>GRM155R71A104KA01D</td><td>Murata Electronics</td><td>C71687</td><td>0402</td></tr>
+      <tr><td>C29</td><td><code>vdd_bat_bypass.cap</code></td><td>100nF ±10% 10V X7R</td><td>GRM155R71A104KA01D</td><td>Murata Electronics</td><td>C71687</td><td>0402</td></tr>
+      <tr><td>C30</td><td><code>vdd_bulk.cap</code></td><td>1µF ±10% 25V X5R</td><td>CL05A105KA5NQNC</td><td>Samsung Electro-Mechanics</td><td>C52923</td><td>0402</td></tr>
+      <tr><td>C31</td><td><code>vdd_bypass[0].cap</code></td><td>100nF ±10% 10V X7R</td><td>GRM155R71A104KA01D</td><td>Murata Electronics</td><td>C71687</td><td>0402</td></tr>
+      <tr><td>C32</td><td><code>vdd_bypass[1].cap</code></td><td>100nF ±10% 10V X7R</td><td>GRM155R71A104KA01D</td><td>Murata Electronics</td><td>C71687</td><td>0402</td></tr>
+      <tr><td>C33</td><td><code>vdd_bypass[2].cap</code></td><td>100nF ±10% 10V X7R</td><td>GRM155R71A104KA01D</td><td>Murata Electronics</td><td>C71687</td><td>0402</td></tr>
+      <tr><td>C34</td><td><code>vdd_core_bypass[0].cap</code></td><td>100nF ±10% 10V X7R</td><td>GRM155R71A104KA01D</td><td>Murata Electronics</td><td>C71687</td><td>0402</td></tr>
+      <tr><td>C35</td><td><code>vdd_core_bypass[1].cap</code></td><td>100nF ±10% 10V X7R</td><td>GRM155R71A104KA01D</td><td>Murata Electronics</td><td>C71687</td><td>0402</td></tr>
+      <tr><td>C36</td><td><code>vdd_core_bypass[2].cap</code></td><td>100nF ±10% 10V X7R</td><td>GRM155R71A104KA01D</td><td>Murata Electronics</td><td>C71687</td><td>0402</td></tr>
+      <tr><td>C37</td><td><code>vdd_ldo_sys_bypass.cap</code></td><td>100nF ±10% 10V X7R</td><td>GRM155R71A104KA01D</td><td>Murata Electronics</td><td>C71687</td><td>0402</td></tr>
+      <tr><td>C38</td><td><code>vdd_p2_bulk.cap</code></td><td>1µF ±10% 25V X5R</td><td>CL05A105KA5NQNC</td><td>Samsung Electro-Mechanics</td><td>C52923</td><td>0402</td></tr>
+      <tr><td>C39</td><td><code>vdd_p2_bypass[0].cap</code></td><td>100nF ±10% 10V X7R</td><td>GRM155R71A104KA01D</td><td>Murata Electronics</td><td>C71687</td><td>0402</td></tr>
+      <tr><td>C40</td><td><code>vdd_p2_bypass[1].cap</code></td><td>100nF ±10% 10V X7R</td><td>GRM155R71A104KA01D</td><td>Murata Electronics</td><td>C71687</td><td>0402</td></tr>
+      <tr><td>C41</td><td><code>vdd_p3_bulk.cap</code></td><td>1µF ±10% 25V X5R</td><td>CL05A105KA5NQNC</td><td>Samsung Electro-Mechanics</td><td>C52923</td><td>0402</td></tr>
+      <tr><td>C42</td><td><code>vdd_p3_bypass[0].cap</code></td><td>100nF ±10% 10V X7R</td><td>GRM155R71A104KA01D</td><td>Murata Electronics</td><td>C71687</td><td>0402</td></tr>
+      <tr><td>C43</td><td><code>vdd_p3_bypass[1].cap</code></td><td>100nF ±10% 10V X7R</td><td>GRM155R71A104KA01D</td><td>Murata Electronics</td><td>C71687</td><td>0402</td></tr>
+      <tr><td>C44</td><td><code>vdd_p4_bulk.cap</code></td><td>1µF ±10% 25V X5R</td><td>CL05A105KA5NQNC</td><td>Samsung Electro-Mechanics</td><td>C52923</td><td>0402</td></tr>
+      <tr><td>C45</td><td><code>vdd_p4_bypass[0].cap</code></td><td>100nF ±10% 10V X7R</td><td>GRM155R71A104KA01D</td><td>Murata Electronics</td><td>C71687</td><td>0402</td></tr>
+      <tr><td>C46</td><td><code>vdd_p4_bypass[1].cap</code></td><td>100nF ±10% 10V X7R</td><td>GRM155R71A104KA01D</td><td>Murata Electronics</td><td>C71687</td><td>0402</td></tr>
+      <tr><td>C47</td><td><code>vdd_usb_bypass.cap</code></td><td>100nF ±10% 10V X7R</td><td>GRM155R71A104KA01D</td><td>Murata Electronics</td><td>C71687</td><td>0402</td></tr>
+      <tr><td>C48</td><td><code>vrefh_bulk.cap</code></td><td>1µF ±10% 25V X5R</td><td>CL05A105KA5NQNC</td><td>Samsung Electro-Mechanics</td><td>C52923</td><td>0402</td></tr>
+      <tr><td>C49</td><td><code>vrefo_cap</code></td><td>220nF ±10% 6.3V X5R</td><td>JMK105BJ224KV-F</td><td>Taiyo Yuden</td><td>C92778</td><td>0402</td></tr>
+      <tr><td>C50</td><td><code>wakeup_button.debounce</code></td><td>100nF ±10% 10V X7R</td><td>GRM155R71A104KA01D</td><td>Murata Electronics</td><td>C71687</td><td>0402</td></tr>
+      <tr><td>C51</td><td><code>xtal_24m_load[0]</code></td><td>4.7pF 50V C0G</td><td>0402N4R7C500CT</td><td>Walsin Tech Corp</td><td>C295989</td><td>0402</td></tr>
+      <tr><td>C52</td><td><code>xtal_24m_load[1]</code></td><td>4.7pF 50V C0G</td><td>0402N4R7C500CT</td><td>Walsin Tech Corp</td><td>C295989</td><td>0402</td></tr>
+      <tr><td>C53</td><td><code>xtal_32k_load[0]</code></td><td>4.7pF 50V C0G</td><td>0402N4R7C500CT</td><td>Walsin Tech Corp</td><td>C295989</td><td>0402</td></tr>
+      <tr><td>C54</td><td><code>xtal_32k_load[1]</code></td><td>4.7pF 50V C0G</td><td>0402N4R7C500CT</td><td>Walsin Tech Corp</td><td>C295989</td><td>0402</td></tr>
+      <tr><td>H3</td><td><code>swd.connector</code></td><td></td><td>FTSH-105-01-F-DV-K</td><td>Samtec</td><td>C5382952</td><td></td></tr>
+      <tr><td>L2</td><td><code>ana_bead</code></td><td></td><td>BLM15PX121SN1D</td><td>Murata Electronics</td><td>C88970</td><td></td></tr>
+      <tr><td>L3</td><td><code>dcdc_inductor</code></td><td>L 1.5µH ±20% Imax 1.8A DCR 130mΩ</td><td>TFM201210ALMA1R5MTAA</td><td>TDK</td><td>C7067814</td><td>0805</td></tr>
+      <tr><td>R32</td><td><code>isp_button.pullup</code></td><td>10kΩ ±0.5% 62.5mW 50V</td><td>RT0402DRE0710KL</td><td>YAGEO</td><td>C326912</td><td>0402</td></tr>
+      <tr><td>R33</td><td><code>reset_button.pullup</code></td><td>10kΩ ±0.5% 62.5mW 50V</td><td>RT0402DRE0710KL</td><td>YAGEO</td><td>C326912</td><td>0402</td></tr>
+      <tr><td>R34</td><td><code>wakeup_button.pullup</code></td><td>10kΩ ±0.5% 62.5mW 50V</td><td>RT0402DRE0710KL</td><td>YAGEO</td><td>C326912</td><td>0402</td></tr>
+      <tr><td>SW1</td><td><code>isp_button.switch</code></td><td></td><td>TS-1187A-B-A-B</td><td>XKB Connection</td><td>C318884</td><td></td></tr>
+      <tr><td>SW2</td><td><code>reset_button.switch</code></td><td></td><td>TS-1187A-B-A-B</td><td>XKB Connection</td><td>C318884</td><td></td></tr>
+      <tr><td>SW3</td><td><code>wakeup_button.switch</code></td><td></td><td>TS-1187A-B-A-B</td><td>XKB Connection</td><td>C318884</td><td></td></tr>
+      <tr><td>U5</td><td><code>ic</code></td><td></td><td>MCXN947VDFT</td><td>NXP Semicon</td><td>C22386957</td><td></td></tr>
+      <tr><td>XTAL1</td><td><code>xtal_24m</code></td><td>24MHz</td><td>ABM10W-24.0000MHZ-8-K1Z-T3</td><td>Abracon LLC</td><td>C1857109</td><td></td></tr>
+      <tr><td>XTAL2</td><td><code>xtal_32k</code></td><td></td><td>ABS07-32.768KHZ-7-T</td><td>Abracon LLC</td><td>C276424</td><td></td></tr>
+    </tbody>
+  </table>
+  <h3>H3: FTSH-105-01-F-DV-K pin connections</h3>
+  <table data-rows="20">
+    <thead><tr><th>Pad</th><th>Pin name</th><th>Net</th><th>Connects to</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td></td><td>vcc</td><td>71 pins (power/ground net)</td></tr>
+      <tr><td>2</td><td></td><td>swdio</td><td>U5.A17</td></tr>
+      <tr><td>3</td><td></td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>4</td><td></td><td>swclk</td><td>U5.A16</td></tr>
+      <tr><td>5</td><td></td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>6</td><td></td><td>P0_2_P0_2_TDO_SWO_FC1_P2_CT0_MAT0_UTICK_CAP0_I3C0_PUR</td><td>U5.B16</td></tr>
+      <tr><td>7</td><td></td><td>mcu.swd.connector-7</td><td></td></tr>
+      <tr><td>8</td><td></td><td>mcu.swd.connector-8</td><td></td></tr>
+      <tr><td>9</td><td></td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>10</td><td></td><td>debounce-power-power-2</td><td>C27.1, R33.2, SW2.1, SW2.2, U5.F3</td></tr>
+    </tbody>
+  </table>
+  <h3>SW1: TS-1187A-B-A-B pin connections</h3>
+  <table data-rows="20">
+    <thead><tr><th>Pad</th><th>Pin name</th><th>Net</th><th>Connects to</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>A</td><td>debounce-power-power-1</td><td>C26.1, R32.2, SW1.2, U5.C14</td></tr>
+      <tr><td>2</td><td>B</td><td>debounce-power-power-1</td><td>C26.1, R32.2, SW1.1, U5.C14</td></tr>
+      <tr><td>3</td><td>C</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>4</td><td>D</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+    </tbody>
+  </table>
+  <h3>SW2: TS-1187A-B-A-B pin connections</h3>
+  <table data-rows="20">
+    <thead><tr><th>Pad</th><th>Pin name</th><th>Net</th><th>Connects to</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>A</td><td>debounce-power-power-2</td><td>C27.1, H3.10, R33.2, SW2.2, U5.F3</td></tr>
+      <tr><td>2</td><td>B</td><td>debounce-power-power-2</td><td>C27.1, H3.10, R33.2, SW2.1, U5.F3</td></tr>
+      <tr><td>3</td><td>C</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>4</td><td>D</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+    </tbody>
+  </table>
+  <h3>SW3: TS-1187A-B-A-B pin connections</h3>
+  <table data-rows="20">
+    <thead><tr><th>Pad</th><th>Pin name</th><th>Net</th><th>Connects to</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>A</td><td>debounce-power-power</td><td>C50.1, R34.2, SW3.2, U5.B7</td></tr>
+      <tr><td>2</td><td>B</td><td>debounce-power-power</td><td>C50.1, R34.2, SW3.1, U5.B7</td></tr>
+      <tr><td>3</td><td>C</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>4</td><td>D</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+    </tbody>
+  </table>
+  <h3>U5: MCXN947VDFT pin connections</h3>
+  <table data-rows="20">
+    <thead><tr><th>Pad</th><th>Pin name</th><th>Net</th><th>Connects to</th></tr></thead>
+    <tbody>
+      <tr><td>A1</td><td>P1_8_UART_RXD_TSI0_CH17_ADC1_A8_P1_8_TRACE_DATA0_FC4_P0_FC5_P4_CT_INP8_SCT0_OUT2_FLEXIO0_D16_SMARTDMA_PIO4_PLU_OUT0_ENET0_TXD2_I3C1_SDA</td><td>P1_8_UART_RXD_TSI0_CH17_ADC1_A8_P1_8_TRACE_DATA0_FC4_P0_FC5_P4_CT_INP8_SCT0_OUT2_FLEXIO0_D16_SMARTDMA_PIO4_PLU_OUT0_ENET0_TXD2_I3C1_SDA</td><td></td></tr>
+      <tr><td>A2</td><td>P1_7_TSI0_CH7_ADC0_A23_P1_7_TRIG_OUT2_FC5_P3_CT_INP7_SCT0_IN1_FLEXIO0_D15_SMARTDMA_PIO3_PLU_CLK_ENET0_TXD1_SAI1_RX_FS_CAN1_RXD</td><td>P1_7_TSI0_CH7_ADC0_A23_P1_7_TRIG_OUT2_FC5_P3_CT_INP7_SCT0_IN1_FLEXIO0_D15_SMARTDMA_PIO3_PLU_CLK_ENET0_TXD1_SAI1_RX_FS_CAN1_RXD</td><td>R14.1</td></tr>
+      <tr><td>A4</td><td>P1_4_TSI0_CH4_ADC0_A20_CMP0_IN2_P1_4_FREQME_CLK_IN0_FC3_P4_FC5_P0_CT1_MAT2_SCT0_OUT0_FLEXIO0_D12_SMARTDMA_PIO0_ENET0_TX_CLK_SAI0_TXD1</td><td>ref_clk</td><td>R4.2</td></tr>
+      <tr><td>A6</td><td>P0_25_ADC0_B17_P0_25_FC1_P1_CT0_MAT1</td><td>A6</td><td></td></tr>
+      <tr><td>A8</td><td>P0_21_TSI0_CH16_ADC0_A13_P0_21_FC0_P5_FC1_P1_CT_INP1_FLEXIO0_D5_I3C0_SCL</td><td>P0_21_TSI0_CH16_ADC0_A13_P0_21_FC0_P5_FC1_P1_CT_INP1_FLEXIO0_D5_I3C0_SCL</td><td></td></tr>
+      <tr><td>A10</td><td>P0_17_I2C_SCL_TSI0_CH12_ADC0_A9_P0_17_FC0_P1_CT0_MAT1_UTICK_CAP3_FLEXIO0_D1_PDM0_DATA0_I3C0_SCL</td><td>P0_17_I2C_SCL_TSI0_CH12_ADC0_A9_P0_17_FC0_P1_CT0_MAT1_UTICK_CAP3_FLEXIO0_D1_PDM0_DATA0_I3C0_SCL</td><td></td></tr>
+      <tr><td>A12</td><td>P0_9_ADC0_B9_P0_9_FC0_P5_CT_INP1_FLEXIO0_D1</td><td>wr_n</td><td>H2.10</td></tr>
+      <tr><td>A14</td><td>P0_5_TSI0_CH9_P0_5_EWM0_OUT_b_FC0_P1_FC1_P5_CT0_MAT3_UTICK_CAP3_PDM0_DATA0</td><td>A14</td><td></td></tr>
+      <tr><td>A16</td><td>P0_1_P0_1_TCLK_SWCLK_FC1_P1_CT_INP1</td><td>swclk</td><td>H3.4</td></tr>
+      <tr><td>A17</td><td>P0_0_P0_0_TMS_SWDIO_FC1_P0_CT_INP0</td><td>swdio</td><td>H3.2</td></tr>
+      <tr><td>B1</td><td>P1_9_UART_TXD_TSI0_CH18_ADC1_A9_P1_9_TRACE_DATA1_FC4_P1_FC5_P5_CT_INP9_SCT0_OUT3_FLEXIO0_D17_SMARTDMA_PIO5_PLU_OUT1_ENET0_TXD3_I3C1_SCL</td><td>P1_9_UART_TXD_TSI0_CH18_ADC1_A9_P1_9_TRACE_DATA1_FC4_P1_FC5_P5_CT_INP9_SCT0_OUT3_FLEXIO0_D17_SMARTDMA_PIO5_PLU_OUT1_ENET0_TXD3_I3C1_SCL</td><td></td></tr>
+      <tr><td>B2</td><td>P1_6_TSI0_CH6_ADC0_A22_P1_6_TRIG_IN2_FC3_P6_FC5_P2_CT_INP6_SCT0_IN0_FLEXIO0_D14_SMARTDMA_PIO2_ENET0_TXD0_SAI1_RX_BCLK_CAN1_TXD</td><td>P1_6_TSI0_CH6_ADC0_A22_P1_6_TRIG_IN2_FC3_P6_FC5_P2_CT_INP6_SCT0_IN0_FLEXIO0_D14_SMARTDMA_PIO2_ENET0_TXD0_SAI1_RX_BCLK_CAN1_TXD</td><td>R13.1</td></tr>
+      <tr><td>B3</td><td>P1_5_TSI0_CH5_ADC0_A21_CMP0_IN3_P1_5_FREQME_CLK_IN1_FC3_P5_FC5_P1_CT1_MAT3_SCT0_OUT1_FLEXIO0_D13_SMARTDMA_PIO1_ENET0_TXEN_SAI0_RXD1</td><td>tx_en</td><td>R15.1</td></tr>
+      <tr><td>B4</td><td>P1_3_SPI_PCS_TSI0_CH3_ADC0_A19_CMP0_IN1_P1_3_TRIG_OUT1_FC3_P3_CT1_MAT1_SCT0_IN7_FLEXIO0_D11_ENET0_MDIO_SAI1_RXD0_CAN0_RXD</td><td>P1_3_SPI_PCS_TSI0_CH3_ADC0_A19_CMP0_IN1_P1_3_TRIG_OUT1_FC3_P3_CT1_MAT1_SCT0_IN7_FLEXIO0_D11_ENET0_MDIO_SAI1_RXD0_CAN0_RXD</td><td></td></tr>
+      <tr><td>B6</td><td>P0_24_ADC0_B16_P0_24_FC1_P0_CT0_MAT0</td><td>B6</td><td></td></tr>
+      <tr><td>B7</td><td>P0_23_ADC0_A15_CMP2_IN2_P0_23_EWM0_OUT_b_FC1_P3_CT_INP3_FLEXIO0_D7</td><td>debounce-power-power</td><td>C50.1, R34.2, SW3.1, SW3.2</td></tr>
+      <tr><td>B8</td><td>P0_22_ADC0_A14_CMP1_IN2_P0_22_EWM0_IN_FC0_P6_FC1_P2_CT_INP2_FLEXIO0_D6_I3C0_PUR</td><td>P0_22_ADC0_A14_CMP1_IN2_P0_22_EWM0_IN_FC0_P6_FC1_P2_CT_INP2_FLEXIO0_D6_I3C0_PUR</td><td></td></tr>
+      <tr><td>B10</td><td>P0_16_I2C_SDA_TSI0_CH11_ADC0_A8_P0_16_FC0_P0_CT0_MAT0_UTICK_CAP2_FLEXIO0_D0_PDM0_CLK_I3C0_SDA</td><td>P0_16_I2C_SDA_TSI0_CH11_ADC0_A8_P0_16_FC0_P0_CT0_MAT0_UTICK_CAP2_FLEXIO0_D0_PDM0_CLK_I3C0_SDA</td><td></td></tr>
+      <tr><td>B11</td><td>P0_11_ADC0_B11_P0_11_CT0_MAT1_FLEXIO0_D3_HSCMP2_OUT</td><td>P0_11_ADC0_B11_P0_11_CT0_MAT1_FLEXIO0_D3_HSCMP2_OUT</td><td></td></tr>
+      <tr><td>B12</td><td>P0_10_ADC0_B10_P0_10_FC0_P6_CT0_MAT0_FLEXIO0_D2</td><td>red_n</td><td>R37.2</td></tr>
+      <tr><td>B14</td><td>P0_4_TSI0_CH8_P0_4_EWM0_IN_FC0_P0_FC1_P4_CT0_MAT2_UTICK_CAP2_HSCMP1_OUT_PDM0_CLK</td><td>P0_4_TSI0_CH8_P0_4_EWM0_IN_FC0_P0_FC1_P4_CT0_MAT2_UTICK_CAP2_HSCMP1_OUT_PDM0_CLK</td><td></td></tr>
+      <tr><td>B15</td><td>P0_3_CMP1_IN1_P0_3_TDI_FC1_P3_CT0_MAT1_UTICK_CAP1_HSCMP0_OUT</td><td>P0_3_CMP1_IN1_P0_3_TDI_FC1_P3_CT0_MAT1_UTICK_CAP1_HSCMP0_OUT</td><td></td></tr>
+      <tr><td>B16</td><td>P0_2_P0_2_TDO_SWO_FC1_P2_CT0_MAT0_UTICK_CAP0_I3C0_PUR</td><td>P0_2_P0_2_TDO_SWO_FC1_P2_CT0_MAT0_UTICK_CAP0_I3C0_PUR</td><td>H3.6</td></tr>
+      <tr><td>B17</td><td>P3_0_P3_0_TRIG_IN0_FC7_P3_CT_INP16_PWM0_A0_FLEXIO0_D8_SMARTDMA_PIO0_FLEXSPI0_A_SS0_b_PF_QSPI_CS0_DIS</td><td>cs_n</td><td>R26.2, U3.1</td></tr>
+      <tr><td>C3</td><td>P1_10_CAN_TXD_TSI0_CH19_ADC1_A10_P1_10_TRACE_DATA2_FC4_P2_FC5_P6_CT2_MAT0_SCT0_IN2_FLEXIO0_D18_SMARTDMA_PIO6_PLU_IN0_ENET0_TXER_CAN0_TXD</td><td>txd</td><td>U1.1</td></tr>
+      <tr><td>C4</td><td>P1_2_SPI_SDI_TSI0_CH2_ADC0_A18_CMP2_IN0_P1_2_TRIG_OUT0_FC3_P2_FC4_P6_CT1_MAT0_SCT0_IN6_FLEXIO0_D10_ENET0_MDC_SAI1_TXD0_CAN0_TXD</td><td>blue_n</td><td>R35.2</td></tr>
+      <tr><td>C5</td><td>P1_1_SPI_SCK_TSI0_CH1_ADC0_A17_CMP1_IN0_P1_1_TRIG_IN1_FC3_P1_FC4_P5_CT_INP5_SCT0_OUT7_FLEXIO0_D9_SAI1_TX_FS</td><td>P1_1_SPI_SCK_TSI0_CH1_ADC0_A17_CMP1_IN0_P1_1_TRIG_IN1_FC3_P1_FC4_P5_CT_INP5_SCT0_OUT7_FLEXIO0_D9_SAI1_TX_FS</td><td></td></tr>
+      <tr><td>C6</td><td>P1_0_SPI_SDO_TSI0_CH0_ADC0_A16_CMP0_IN0_P1_0_TRIG_IN0_FC3_P0_FC4_P4_CT_INP4_SCT0_OUT6_FLEXIO0_D8_SAI1_TX_BCLK</td><td>P1_0_SPI_SDO_TSI0_CH0_ADC0_A16_CMP0_IN0_P1_0_TRIG_IN0_FC3_P0_FC4_P4_CT_INP4_SCT0_OUT6_FLEXIO0_D8_SAI1_TX_BCLK</td><td></td></tr>
+      <tr><td>C8</td><td>P0_20_TSI0_CH15_ADC0_A12_P0_20_FC0_P4_FC1_P0_CT_INP0_FLEXIO0_D4_I3C0_SDA</td><td>P0_20_TSI0_CH15_ADC0_A12_P0_20_FC0_P4_FC1_P0_CT_INP0_FLEXIO0_D4_I3C0_SDA</td><td></td></tr>
+      <tr><td>C9</td><td>P0_19_TSI0_CH14_ADC0_A11_P0_19_EWM0_OUT_b_FC0_P3_CT0_MAT3_FLEXIO0_D3_HSCMP1_OUT</td><td>P0_19_TSI0_CH14_ADC0_A11_P0_19_EWM0_OUT_b_FC0_P3_CT0_MAT3_FLEXIO0_D3_HSCMP1_OUT</td><td></td></tr>
+      <tr><td>C10</td><td>P0_18_TSI0_CH13_ADC0_A10_P0_18_EWM0_IN_FC0_P2_CT0_MAT2_FLEXIO0_D2_HSCMP0_OUT_PDM0_DATA1</td><td>C10</td><td></td></tr>
+      <tr><td>C12</td><td>P0_8_ADC0_B8_P0_8_FC0_P4_CT_INP0_FLEXIO0_D0</td><td>rd_n</td><td>H2.11</td></tr>
+      <tr><td>C13</td><td>P0_7_CMP2_IN1_P0_7_FC0_P3_CT_INP3</td><td>dc</td><td>H2.8</td></tr>
+      <tr><td>C14</td><td>P0_6_ISPMODE_N_TSI0_CH10_P0_6_ISPMODE_N_FC0_P2_FC1_P6_CT_INP2_HSCMP2_OUT_PDM0_DATA1</td><td>debounce-power-power-1</td><td>C26.1, R32.2, SW1.1, SW1.2</td></tr>
+      <tr><td>C15</td><td>P3_1_P3_1_TRIG_IN1_FC6_P0_FC7_P6_CT_INP17_PWM0_B0_FLEXIO0_D9_SMARTDMA_PIO1_FLEXSPI0_A_SS1_b_PF_QSPI_CS1_DIS</td><td>P3_1_P3_1_TRIG_IN1_FC6_P0_FC7_P6_CT_INP17_PWM0_B0_FLEXIO0_D9_SMARTDMA_PIO1_FLEXSPI0_A_SS1_b_PF_QSPI_CS1_DIS</td><td></td></tr>
+      <tr><td>D1</td><td>P1_13_TSI0_CH22_ADC1_A13_P1_13_TRIG_IN3_FC4_P5_FC3_P1_CT2_MAT3_SCT0_OUT5_FLEXIO0_D21_SMARTDMA_PIO9_PLU_OUT3_ENET0_RXDV_CAN1_TXD</td><td>crs_dv</td><td>R10.2</td></tr>
+      <tr><td>D2</td><td>P1_12_TSI0_CH21_ADC1_A12_P1_12_TRACE_CLK_FC4_P4_FC3_P0_CT2_MAT2_SCT0_OUT4_FLEXIO0_D20_SMARTDMA_PIO8_PLU_OUT2_ENET0_RXER_CAN1_RXD</td><td>P1_12_TSI0_CH21_ADC1_A12_P1_12_TRACE_CLK_FC4_P4_FC3_P0_CT2_MAT2_SCT0_OUT4_FLEXIO0_D20_SMARTDMA_PIO8_PLU_OUT2_ENET0_RXER_CAN1_RXD</td><td></td></tr>
+      <tr><td>D3</td><td>P1_11_CAN_RXD_TSI0_CH20_ADC1_A11_P1_11_TRACE_DATA3_FC4_P3_CT2_MAT1_SCT0_IN3_FLEXIO0_D19_SMARTDMA_PIO7_PLU_IN1_ENET0_RX_CLK_I3C1_PUR_CAN0_RXD</td><td>rxd</td><td>U1.4</td></tr>
+      <tr><td>D4</td><td>P1_14_TSI0_CH23_ADC1_A14_P1_14_FC4_P6_FC3_P2_CT_INP10_SCT0_IN4_FLEXIO0_D22_SMARTDMA_PIO10_PLU_IN2_ENET0_RXD0</td><td>rxd0</td><td>R11.2</td></tr>
+      <tr><td>D6</td><td>VSS_D6</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>D7</td><td>P0_31_ADC0_B23_P0_31_CT_INP3</td><td>D7</td><td></td></tr>
+      <tr><td>D9</td><td>VSS_D9</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>D11</td><td>P0_12_ADC0_B12_NVM_TM0_P0_12_FC1_P4_FC0_P0_CT0_MAT2_FLEXIO0_D4</td><td>cs_n-1</td><td>H2.9</td></tr>
+      <tr><td>D12</td><td>VSS_D12</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>D14</td><td>P3_7_P3_7_FC6_P6_FC7_P1_CT4_MAT3_PWM0_B1_FLEXIO0_D15_SMARTDMA_PIO7_FLEXSPI0_A_SCLK_SIM0_VCCEN_SAI0_MCLK_PF_QSPI_SCKIN</td><td>sclk</td><td>U3.6</td></tr>
+      <tr><td>D15</td><td>P3_2_P3_2_FC7_P0_CT4_MAT0_PWM0_X0_FLEXIO0_D10_SMARTDMA_PIO2_SIM1_PD</td><td>P3_2_P3_2_FC7_P0_CT4_MAT0_PWM0_X0_FLEXIO0_D10_SMARTDMA_PIO2_SIM1_PD</td><td></td></tr>
+      <tr><td>D16</td><td>P3_3_P3_3_FC7_P1_CT4_MAT1_PWM0_X1_FLEXIO0_D11_SMARTDMA_PIO3_SIM1_RST</td><td>P3_3_P3_3_FC7_P1_CT4_MAT1_PWM0_X1_FLEXIO0_D11_SMARTDMA_PIO3_SIM1_RST</td><td></td></tr>
+      <tr><td>D17</td><td>P3_6_P3_6_CLKOUT_FC6_P1_CT4_MAT2_PWM0_A1_FLEXIO0_D14_SMARTDMA_PIO6_FLEXSPI0_A_DQS_SIM1_VCCEN_SAI1_MCLK_PF_QSPI_CS_n</td><td>P3_6_P3_6_CLKOUT_FC6_P1_CT4_MAT2_PWM0_A1_FLEXIO0_D14_SMARTDMA_PIO6_FLEXSPI0_A_DQS_SIM1_VCCEN_SAI1_MCLK_PF_QSPI_CS_n</td><td></td></tr>
+      <tr><td>E4</td><td>P1_15_TSI0_CH24_ADC1_A15_P1_15_FC3_P3_CT_INP11_SCT0_IN5_FLEXIO0_D23_SMARTDMA_PIO11_PLU_IN3_ENET0_RXD1_I3C1_PUR</td><td>P1_15_TSI0_CH24_ADC1_A15_P1_15_FC3_P3_CT_INP11_SCT0_IN5_FLEXIO0_D23_SMARTDMA_PIO11_PLU_IN3_ENET0_RXD1_I3C1_PUR</td><td>R12.2</td></tr>
+      <tr><td>E5</td><td>VSS_E5</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>E7</td><td>P0_30_ADC0_B22_P0_30_FC1_P6_FC0_P6_CT_INP2</td><td>E7</td><td></td></tr>
+      <tr><td>E8</td><td>P0_28_ADC0_B20_P0_28_FC1_P4_FC0_P4_CT_INP0</td><td>E8</td><td></td></tr>
+      <tr><td>E10</td><td>P0_27_ADC0_B19_P0_27_FC1_P3_CT0_MAT3</td><td>green_n</td><td>R36.2</td></tr>
+      <tr><td>E11</td><td>P0_14_ADC0_B14_NVM_TM2_P0_14_FC1_P6_FC0_P2_CT_INP2_UTICK_CAP0_FLEXIO0_D6</td><td>E11</td><td></td></tr>
+      <tr><td>E13</td><td>VSS_E13</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>E14</td><td>P3_8_P3_8_FC6_P4_FC7_P0_CT_INP4_PWM0_A2_FLEXIO0_D16_SMARTDMA_PIO8_FLEXSPI0_A_DATA0_SIM0_PD_SAI0_TX_BCLK_PF_QSPI_DATA0</td><td>io0</td><td>U3.5</td></tr>
+      <tr><td>F1</td><td>P1_30_XTAL48M_P1_30_TRIG_OUT3_CT_INP16_SCT0_OUT8_SAI0_MCLK</td><td>xtal_24m_load[0]-power-power</td><td>C51.1, XTAL1.1</td></tr>
+      <tr><td>F2</td><td>P1_31_EXTAL48M_P1_31_TRIG_IN4_CT_INP17_SCT0_OUT9</td><td>xtal_24m_load[1]-power-power</td><td>C52.1, XTAL1.3</td></tr>
+      <tr><td>F3</td><td>RESET_B</td><td>debounce-power-power-2</td><td>C27.1, H3.10, R33.2, SW2.1, SW2.2</td></tr>
+      <tr><td>F4</td><td>P1_17_ADC1_A17_P1_17_FC5_P1_FC3_P5_CT_INP13_SCT0_OUT7_FLEXIO0_D25_SMARTDMA_PIO13_PLU_OUT5_ENET0_RXD3_I3C1_SCL</td><td>P1_17_ADC1_A17_P1_17_FC5_P1_FC3_P5_CT_INP13_SCT0_OUT7_FLEXIO0_D25_SMARTDMA_PIO13_PLU_OUT5_ENET0_RXD3_I3C1_SCL</td><td></td></tr>
+      <tr><td>F6</td><td>P1_16_ADC1_A16_P1_16_FC5_P0_FC3_P4_CT_INP12_SCT0_OUT6_FLEXIO0_D24_SMARTDMA_PIO12_PLU_OUT4_ENET0_RXD2_I3C1_SDA</td><td>P1_16_ADC1_A16_P1_16_FC5_P0_FC3_P4_CT_INP12_SCT0_OUT6_FLEXIO0_D24_SMARTDMA_PIO12_PLU_OUT4_ENET0_RXD2_I3C1_SDA</td><td></td></tr>
+      <tr><td>F8</td><td>P0_29_ADC0_B21_P0_29_FC1_P5_FC0_P5_CT_INP1</td><td>F8</td><td></td></tr>
+      <tr><td>F10</td><td>P0_26_ADC0_B18_P0_26_FC1_P2_CT0_MAT2</td><td>F10</td><td></td></tr>
+      <tr><td>F12</td><td>P0_13_ADC0_B13_NVM_TM1_P0_13_FC1_P5_FC0_P1_CT0_MAT3_FLEXIO0_D5</td><td>te</td><td>H2.12</td></tr>
+      <tr><td>F14</td><td>P3_4_P3_4_FC7_P2_CT_INP18_PWM0_X2_FLEXIO0_D12_SMARTDMA_PIO4_SIM1_CLK</td><td>P3_4_P3_4_FC7_P2_CT_INP18_PWM0_X2_FLEXIO0_D12_SMARTDMA_PIO4_SIM1_CLK</td><td></td></tr>
+      <tr><td>F15</td><td>P3_9_P3_9_FC6_P5_FC7_P2_CT_INP5_PWM0_B2_FLEXIO0_D17_SMARTDMA_PIO9_FLEXSPI0_A_DATA1_SIM0_RST_SAI0_TX_FS_PF_QSPI_DATA1</td><td>io1</td><td>U3.2</td></tr>
+      <tr><td>F16</td><td>P3_11_P3_11_FC6_P3_FC7_P5_CT1_MAT1_PWM0_B3_FLEXIO0_D19_SMARTDMA_PIO11_FLEXSPI0_A_DATA3_SIM0_IO_SAI0_RXD0_PF_QSPI_DATA3</td><td>io3</td><td>R28.2, U3.7</td></tr>
+      <tr><td>F17</td><td>P3_10_P3_10_FC6_P2_FC7_P4_CT1_MAT0_PWM0_A3_FLEXIO0_D18_SMARTDMA_PIO10_FLEXSPI0_A_DATA2_SIM0_CLK_SAI0_TXD0_PF_QSPI_DATA2</td><td>io2</td><td>R27.2, U3.3</td></tr>
+      <tr><td>G2</td><td>VSS_G2</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>G4</td><td>P1_18_ADC1_A18_P1_18_FREQME_CLK_IN0_FC5_P2_FC3_P6_CT3_MAT0_SCT0_IN6_FLEXIO0_D26_SMARTDMA_PIO14_PLU_IN4_ENET0_COL_CAN0_TXD</td><td>P1_18_ADC1_A18_P1_18_FREQME_CLK_IN0_FC5_P2_FC3_P6_CT3_MAT0_SCT0_IN6_FLEXIO0_D26_SMARTDMA_PIO14_PLU_IN4_ENET0_COL_CAN0_TXD</td><td></td></tr>
+      <tr><td>G5</td><td>P1_19_ADC1_A19_P1_19_FREQME_CLK_IN1_FC5_P3_CT3_MAT1_SCT0_IN7_FLEXIO0_D27_SMARTDMA_PIO15_PLU_IN5_ENET0_CRS_CAN0_RXD</td><td>P1_19_ADC1_A19_P1_19_FREQME_CLK_IN1_FC5_P3_CT3_MAT1_SCT0_IN7_FLEXIO0_D27_SMARTDMA_PIO15_PLU_IN5_ENET0_CRS_CAN0_RXD</td><td></td></tr>
+      <tr><td>G7</td><td>VDD_G7</td><td>vcc</td><td>71 pins (power/ground net)</td></tr>
+      <tr><td>G11</td><td>VDD_P3_G11</td><td>vcc</td><td>71 pins (power/ground net)</td></tr>
+      <tr><td>G13</td><td>P0_15_ADC0_B15_NVM_TM3_P0_15_FC0_P3_CT_INP3_UTICK_CAP1_FLEXIO0_D7</td><td>G13</td><td></td></tr>
+      <tr><td>G14</td><td>P3_5_P3_5_FC7_P3_CT_INP19_PWM0_X3_FLEXIO0_D13_SMARTDMA_PIO5_SIM1_IO</td><td>P3_5_P3_5_FC7_P3_CT_INP19_PWM0_X3_FLEXIO0_D13_SMARTDMA_PIO5_SIM1_IO</td><td></td></tr>
+      <tr><td>G16</td><td>P3_12_P3_12_FC7_P4_FC6_P4_CT1_MAT2_PWM1_A0_FLEXIO0_D20_SMARTDMA_PIO12_FLEXSPI0_A_DATA4_SAI0_RXD1</td><td>G16</td><td></td></tr>
+      <tr><td>H1</td><td>P2_1_P2_1_TRACE_CLK_uSDHC0_D4_SCT0_IN1_PWM1_B3_FLEXIO0_D9_SMARTDMA_PIO21_FLEXSPI0_B_DQS_SINC0_MCLK_OUT0_SAI0_RX_FS_ESPI0_NOTIFY</td><td>cd_n</td><td>Card1.11, R38.2</td></tr>
+      <tr><td>H2</td><td>P2_0_P2_0_TRIG_IN5_FC9_P6_uSDHC0_D5_SCT0_IN0_PWM1_A3_FLEXIO0_D8_SMARTDMA_PIO20_FLEXSPI0_B_SS1_b_SAI0_RX_BCLK_ESPI0_RST</td><td>P2_0_P2_0_TRIG_IN5_FC9_P6_uSDHC0_D5_SCT0_IN0_PWM1_A3_FLEXIO0_D8_SMARTDMA_PIO20_FLEXSPI0_B_SS1_b_SAI0_RX_BCLK_ESPI0_RST</td><td></td></tr>
+      <tr><td>H3</td><td>P2_2_P2_2_CLKOUT_FC9_P3_uSDHC0_D1_SCT0_OUT0_PWM1_A2_FLEXIO0_D10_SMARTDMA_PIO22_FLEXSPI0_B_SS0_b_SINC0_MCLK0_SAI0_TXD0_ESPI0_CSn</td><td>P2_2_P2_2_CLKOUT_FC9_P3_uSDHC0_D1_SCT0_OUT0_PWM1_A2_FLEXIO0_D10_SMARTDMA_PIO22_FLEXSPI0_B_SS0_b_SINC0_MCLK0_SAI0_TXD0_ESPI0_CSn</td><td>Card1.8, R41.2</td></tr>
+      <tr><td>H5</td><td>VSS_H5</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>H6</td><td>VDD_H6</td><td>vcc</td><td>71 pins (power/ground net)</td></tr>
+      <tr><td>H8</td><td>VDD_H8</td><td>vcc</td><td>71 pins (power/ground net)</td></tr>
+      <tr><td>H9</td><td>VSS_H9</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>H10</td><td>VDD_P3_H10</td><td>vcc</td><td>71 pins (power/ground net)</td></tr>
+      <tr><td>H12</td><td>VDD_P3_H12</td><td>vcc</td><td>71 pins (power/ground net)</td></tr>
+      <tr><td>H13</td><td>VSS_H13</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>H15</td><td>P3_15_P3_15_FC8_P1_CT_INP7_PWM1_B1_FLEXIO0_D23_SMARTDMA_PIO15_FLEXSPI0_A_DATA7_SAI0_RX_FS_PF_SPI_SCKIN</td><td>P3_15_P3_15_FC8_P1_CT_INP7_PWM1_B1_FLEXIO0_D23_SMARTDMA_PIO15_FLEXSPI0_A_DATA7_SAI0_RX_FS_PF_SPI_SCKIN</td><td></td></tr>
+      <tr><td>H16</td><td>P3_13_P3_13_FC7_P5_FC6_P5_CT1_MAT3_PWM1_B0_FLEXIO0_D21_SMARTDMA_PIO13_FLEXSPI0_A_DATA5_SAI0_TXD1_PF_SPI_CS0_n</td><td>P3_13_P3_13_FC7_P5_FC6_P5_CT1_MAT3_PWM1_B0_FLEXIO0_D21_SMARTDMA_PIO13_FLEXSPI0_A_DATA5_SAI0_TXD1_PF_SPI_CS0_n</td><td></td></tr>
+      <tr><td>H17</td><td>P3_14_P3_14_FC8_P0_CT_INP6_PWM1_A1_FLEXIO0_D22_SMARTDMA_PIO14_FLEXSPI0_A_DATA6_SAI0_RX_BCLK_PF_SPI_DATA</td><td>P3_14_P3_14_FC8_P0_CT_INP6_PWM1_A1_FLEXIO0_D22_SMARTDMA_PIO14_FLEXSPI0_A_DATA6_SAI0_RX_BCLK_PF_SPI_DATA</td><td></td></tr>
+      <tr><td>J3</td><td>P2_3_P2_3_FC9_P1_uSDHC0_D0_SCT0_OUT1_PWM1_B2_FLEXIO0_D11_SMARTDMA_PIO23_FLEXSPI0_B_SCLK_SINC0_MBIT0_SAI0_RXD0_ESPI0_CLK</td><td>P2_3_P2_3_FC9_P1_uSDHC0_D0_SCT0_OUT1_PWM1_B2_FLEXIO0_D11_SMARTDMA_PIO23_FLEXSPI0_B_SCLK_SINC0_MBIT0_SAI0_RXD0_ESPI0_CLK</td><td>Card1.7, R40.2</td></tr>
+      <tr><td>J4</td><td>VSS_J4</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>J8</td><td>VSS_J8</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>J10</td><td>VSS_J10</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>J14</td><td>VSS_J14</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>J15</td><td>P3_16_P3_16_FC8_P2_CT_INP8_PWM1_A2_FLEXIO0_D24_SMARTDMA_PIO16_SIM0_CLK_SAI1_TX_BCLK</td><td>P3_16_P3_16_FC8_P2_CT_INP8_PWM1_A2_FLEXIO0_D24_SMARTDMA_PIO16_SIM0_CLK_SAI1_TX_BCLK</td><td></td></tr>
+      <tr><td>K1</td><td>P2_5_P2_5_TRIG_OUT3_FC9_P2_uSDHC0_CMD_SCT0_OUT3_PWM1_B1_FLEXIO0_D13_SMARTDMA_PIO25_FLEXSPI0_B_DATA1_SINC0_MBIT1_SAI0_TXD1_ESPI0_DATA1</td><td>cmd</td><td>Card1.3, R39.2</td></tr>
+      <tr><td>K2</td><td>P2_6_P2_6_TRIG_IN4_FC9_P4_uSDHC0_D3_SCT0_OUT4_PWM1_A0_FLEXIO0_D14_SMARTDMA_PIO26_FLEXSPI0_B_DATA2_SINC0_MCLK2_SAI0_TX_BCLK_ESPI0_DATA2</td><td>dat3</td><td>Card1.2, R43.2</td></tr>
+      <tr><td>K3</td><td>P2_4_P2_4_FC9_P0_uSDHC0_CLK_SCT0_OUT2_PWM1_A1_FLEXIO0_D12_SMARTDMA_PIO24_FLEXSPI0_B_DATA0_SINC0_MCLK1_SAI0_RXD1_ESPI0_DATA0</td><td>clk</td><td>Card1.5</td></tr>
+      <tr><td>K5</td><td>P1_20_ADC1_A20_CMP1_IN3_P1_20_TRIG_IN2_FC5_P4_FC4_P0_CT3_MAT2_SCT0_OUT8_FLEXIO0_D28_SMARTDMA_PIO16_PLU_OUT6_ENET0_MDC_CAN1_TXD</td><td>mdc</td><td>U2.17</td></tr>
+      <tr><td>K6</td><td>VDD_LDO_CORE_VDD_LDO_CORE</td><td>capacitor-power-vcc</td><td>C22.1, C23.1, C34.1, C35.1, C36.1, L3.2, U5.K10, U5.L11</td></tr>
+      <tr><td>K8</td><td>VDD_P2_K8</td><td>vcc</td><td>71 pins (power/ground net)</td></tr>
+      <tr><td>K9</td><td>VSS_K9</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>K10</td><td>VDD_CORE_K10</td><td>capacitor-power-vcc</td><td>C22.1, C23.1, C34.1, C35.1, C36.1, L3.2, U5.K6, U5.L11</td></tr>
+      <tr><td>K12</td><td>P5_5_ADC1_B13_P5_5_TRIG_IN10_LPTMR0_ALT2_TAMPER3</td><td>K12</td><td></td></tr>
+      <tr><td>K13</td><td>P5_6_ADC1_B14_P5_6_TRIG_OUT6_LPTMR1_ALT2_TAMPER4</td><td>K13</td><td></td></tr>
+      <tr><td>K15</td><td>P3_17_P3_17_FC8_P3_CT_INP9_PWM1_B2_FLEXIO0_D25_SMARTDMA_PIO17_SIM0_IO_SAI1_TX_FS</td><td>P3_17_P3_17_FC8_P3_CT_INP9_PWM1_B2_FLEXIO0_D25_SMARTDMA_PIO17_SIM0_IO_SAI1_TX_FS</td><td></td></tr>
+      <tr><td>K16</td><td>P3_18_P3_18_FC6_P6_CT2_MAT0_PWM1_X0_FLEXIO0_D26_SMARTDMA_PIO18_SAI1_RX_BCLK</td><td>P3_18_P3_18_FC6_P6_CT2_MAT0_PWM1_X0_FLEXIO0_D26_SMARTDMA_PIO18_SAI1_RX_BCLK</td><td></td></tr>
+      <tr><td>K17</td><td>P3_19_P3_19_FC7_P6_CT2_MAT1_PWM1_X1_FLEXIO0_D27_SMARTDMA_PIO19_SAI1_RX_FS</td><td>P3_19_P3_19_FC7_P6_CT2_MAT1_PWM1_X1_FLEXIO0_D27_SMARTDMA_PIO19_SAI1_RX_FS</td><td></td></tr>
+      <tr><td>L2</td><td>P2_7_P2_7_TRIG_IN5_FC9_P5_uSDHC0_D2_SCT0_OUT5_PWM1_B0_FLEXIO0_D15_SMARTDMA_PIO27_FLEXSPI0_B_DATA3_SINC0_MBIT2_SAI0_TX_FS_ESPI0_DATA3</td><td>dat2</td><td>Card1.1, R42.2</td></tr>
+      <tr><td>L4</td><td>P1_22_ADC1_A22_P1_22_TRIG_IN3_FC5_P6_FC4_P2_CT_INP14_SCT0_OUT4_FLEXIO0_D30_SMARTDMA_PIO18</td><td>L4</td><td></td></tr>
+      <tr><td>L5</td><td>P1_21_ADC1_A21_CMP2_IN3_P1_21_TRIG_OUT2_FC5_P5_FC4_P1_CT3_MAT3_SCT0_OUT9_FLEXIO0_D29_SMARTDMA_PIO17_PLU_OUT7_ENET0_MDIO_SAI1_MCLK_CAN1_RXD</td><td>mdio</td><td>R8.2, U2.16</td></tr>
+      <tr><td>L7</td><td>VDD_P2_L7</td><td>vcc</td><td>71 pins (power/ground net)</td></tr>
+      <tr><td>L11</td><td>VDD_CORE_L11</td><td>capacitor-power-vcc</td><td>C22.1, C23.1, C34.1, C35.1, C36.1, L3.2, U5.K6, U5.K10</td></tr>
+      <tr><td>L13</td><td>P5_7_ADC1_B15_P5_7_TRIG_IN11_TAMPER5</td><td>L13</td><td></td></tr>
+      <tr><td>L14</td><td>P5_8_ADC1_B16_P5_8_TRIG_OUT7_TAMPER6</td><td>c-power-power-1</td><td>C9.1, R17.2, U2.19</td></tr>
+      <tr><td>L16</td><td>P3_21_P3_21_TRIG_OUT1_FC8_P5_FC6_P1_CT2_MAT3_PWM1_B3_FLEXIO0_D29_SMARTDMA_PIO21_SIM0_RST_SAI1_RXD0_PF_SPI_CS1_DIS_n</td><td>P3_21_P3_21_TRIG_OUT1_FC8_P5_FC6_P1_CT2_MAT3_PWM1_B3_FLEXIO0_D29_SMARTDMA_PIO21_SIM0_RST_SAI1_RXD0_PF_SPI_CS1_DIS_n</td><td></td></tr>
+      <tr><td>M1</td><td>P2_9_P2_9_TRACE_DATA1_uSDHC0_D6_SCT0_IN3_PWM1_X1_FLEXIO0_D17_SMARTDMA_PIO29_FLEXSPI0_B_DATA5_SINC0_MBIT3_SAI1_RXD0</td><td>d[1]</td><td>H2.14</td></tr>
+      <tr><td>M2</td><td>P2_8_P2_8_TRACE_DATA0_uSDHC0_D7_SCT0_IN2_PWM1_X0_FLEXIO0_D16_SMARTDMA_PIO28_FLEXSPI0_B_DATA4_SINC0_MCLK3_SAI1_TXD0</td><td>d[0]</td><td>H2.13</td></tr>
+      <tr><td>M3</td><td>P2_10_P2_10_TRACE_DATA2_SCT0_IN4_PWM1_X2_FLEXIO0_D18_SMARTDMA_PIO31_FLEXSPI0_B_DATA6_SINC0_MCLK4_SAI1_RXD1</td><td>d[2]</td><td>H2.15</td></tr>
+      <tr><td>M4</td><td>P1_23_ADC1_A23_P1_23_FC4_P3_CT_INP15_SCT0_OUT5_FLEXIO0_D31_SMARTDMA_PIO19</td><td>M4</td><td></td></tr>
+      <tr><td>M6</td><td>P4_4_P4_4_FC2_P4_CT_INP14_SMARTDMA_PIO28_PLU_IN4_SINC0_MCLK4</td><td>M6</td><td></td></tr>
+      <tr><td>M8</td><td>P4_5_P4_5_FC2_P5_CT_INP15_SMARTDMA_PIO29_PLU_IN5_SINC0_MBIT4</td><td>blk</td><td>H2.6</td></tr>
+      <tr><td>M10</td><td>P5_2_ADC1_B10_P5_2_VBAT_WAKEUP_b_SPC_LPREQ_TAMPER0</td><td>M10</td><td></td></tr>
+      <tr><td>M12</td><td>P5_4_ADC1_B12_P5_4_TRIG_OUT7_SPC_LPREQ_TAMPER2</td><td>M12</td><td></td></tr>
+      <tr><td>M14</td><td>P5_9_ADC1_B17_P5_9_TAMPER7</td><td>M14</td><td></td></tr>
+      <tr><td>M15</td><td>P3_23_P3_23_FC6_P3_CT_INP11_PWM1_X3_FLEXIO0_D31_SMARTDMA_PIO23_SAI1_TXD1</td><td>M15</td><td></td></tr>
+      <tr><td>M16</td><td>P3_22_P3_22_FC8_P6_FC6_P2_CT_INP10_PWM1_X2_FLEXIO0_D30_SMARTDMA_PIO22_SIM0_VCCEN_SAI1_RXD1</td><td>M16</td><td></td></tr>
+      <tr><td>M17</td><td>P3_20_P3_20_TRIG_OUT0_FC8_P4_FC6_P0_CT2_MAT2_PWM1_A3_FLEXIO0_D28_SMARTDMA_PIO20_SIM0_PD_SAI1_TXD0_PF_SPI_CS0_DIS_n</td><td>P3_20_P3_20_TRIG_OUT0_FC8_P4_FC6_P0_CT2_MAT2_PWM1_A3_FLEXIO0_D28_SMARTDMA_PIO20_SIM0_PD_SAI1_TXD0_PF_SPI_CS0_DIS_n</td><td></td></tr>
+      <tr><td>N4</td><td>P2_11_P2_11_TRACE_DATA3_SCT0_IN5_PWM1_X3_FLEXIO0_D19_SMARTDMA_PIO30_FLEXSPI0_B_DATA7_SINC0_MBIT4_SAI1_TXD1</td><td>d[3]</td><td>H2.16</td></tr>
+      <tr><td>N5</td><td>VDD_P4_N5</td><td>vcc</td><td>71 pins (power/ground net)</td></tr>
+      <tr><td>N7</td><td>P4_6_P4_6_TRIG_OUT4_FC2_P6_CT_INP18_SMARTDMA_PIO30_PLU_CLK</td><td>int_n</td><td>H2.5</td></tr>
+      <tr><td>N8</td><td>P4_14_P4_14_CT4_MAT2_FLEXIO0_D22_PLU_OUT2</td><td>d[6]</td><td>H2.19</td></tr>
+      <tr><td>N10</td><td>P4_18_P4_18_CT3_MAT2_FLEXIO0_D26_PLU_OUT6</td><td>d[10]</td><td>H2.23</td></tr>
+      <tr><td>N11</td><td>P5_3_ADC1_B11_P5_3_TRIG_IN11_RTC_CLKOUT_TAMPER1</td><td>N11</td><td></td></tr>
+      <tr><td>N13</td><td>VSS_N13</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>N14</td><td>VDD_SYS</td><td>capacitor-power-vcc-1</td><td>C25.1</td></tr>
+      <tr><td>P1</td><td>P4_0_P4_0_TRIG_IN6_FC2_P0_CT_INP16_SMARTDMA_PIO24_PLU_IN0_SINC0_MCLK3</td><td>i2c_sda</td><td>H2.4, R30.2</td></tr>
+      <tr><td>P2</td><td>P4_1_P4_1_TRIG_IN7_FC2_P1_CT_INP17_SMARTDMA_PIO25_PLU_IN1</td><td>i2c_scl</td><td>H2.3, R29.2</td></tr>
+      <tr><td>P3</td><td>ANA_0_ADC0_A0</td><td>ANA_0_ADC0_A0</td><td></td></tr>
+      <tr><td>P4</td><td>VDD_P4_P4</td><td>vcc</td><td>71 pins (power/ground net)</td></tr>
+      <tr><td>P6</td><td>VSS_P4_P6</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>P7</td><td>VSS_P4_P7</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>P9</td><td>VSS_P4_P9</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>P11</td><td>USB1_ID_USB1_ID</td><td>USB1_ID_USB1_ID</td><td></td></tr>
+      <tr><td>P12</td><td>VSS_P12</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>P14</td><td>VSS_P14</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>P15</td><td>VDD_LDO_SYS</td><td>vcc</td><td>71 pins (power/ground net)</td></tr>
+      <tr><td>P16</td><td>VSS_DCDC</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>P17</td><td>DCDC_LX_DCDC_LX</td><td>DCDC_LX_DCDC_LX</td><td>L3.1</td></tr>
+      <tr><td>R3</td><td>ANA_1_ADC0_B0</td><td>ANA_1_ADC0_B0</td><td></td></tr>
+      <tr><td>R4</td><td>VDD_ANA</td><td>cap-power-power</td><td>C28.1, C48.1, L2.2, U5.R5</td></tr>
+      <tr><td>R5</td><td>VREFH_VREFH</td><td>cap-power-power</td><td>C28.1, C48.1, L2.2, U5.R4</td></tr>
+      <tr><td>R6</td><td>VREFL_VREFL</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>R8</td><td>P4_16_OPAMP1_INP0_ADC0_A6_P4_16_FC2_P2_USB1_OTGn_PWR_CT3_MAT0_FLEXIO0_D24_PLU_OUT4_SINC0_MCLK1_CAN1_TXD</td><td>d[8]</td><td>H2.21</td></tr>
+      <tr><td>R9</td><td>P4_17_OPAMP1_INP1_ADC0_B6_P4_17_TRIG_IN9_FC2_P3_USB1_OTGn_OC_CT3_MAT1_FLEXIO0_D25_PLU_OUT5_SINC0_MBIT1</td><td>d[9]</td><td>H2.22</td></tr>
+      <tr><td>R10</td><td>P4_19_OPAMP1_OUT_ADC0_B1_CMP1_IN4P_P4_19_TRIG_OUT5_CT3_MAT3_FLEXIO0_D27_PLU_OUT7_SINC0_MCLK_OUT1</td><td>d[11]</td><td>H2.24</td></tr>
+      <tr><td>R12</td><td>VDD_USB</td><td>vcc</td><td>71 pins (power/ground net)</td></tr>
+      <tr><td>R13</td><td>USB1_DP_USB1_DP</td><td>USB1_DP_USB1_DP</td><td>D4.1, D4.6, USBC1.A6, USBC1.B6</td></tr>
+      <tr><td>R14</td><td>USB1_DM_USB1_DM</td><td>USB1_DM_USB1_DM</td><td>D4.3, D4.4, USBC1.A7, USBC1.B7</td></tr>
+      <tr><td>R15</td><td>VDD_DCDC</td><td>vcc</td><td>71 pins (power/ground net)</td></tr>
+      <tr><td>T1</td><td>P4_2_DAC0_OUT_ADC0_A4_ADC1_A4_CMP0_IN4N_CMP1_IN4N_CMP2_IN4N_P4_2_TRIG_IN6_FC2_P2_CT_INP12_SMARTDMA_PIO26_PLU_IN2_SINC0_MBIT3</td><td>P4_2_DAC0_OUT_ADC0_A4_ADC1_A4_CMP0_IN4N_CMP1_IN4N_CMP2_IN4N_P4_2_TRIG_IN6_FC2_P2_CT_INP12_SMARTDMA_PIO26_PLU_IN2_SINC0_MBIT3</td><td></td></tr>
+      <tr><td>T2</td><td>ANA_4_ADC1_A0</td><td>ANA_4_ADC1_A0</td><td></td></tr>
+      <tr><td>T3</td><td>ANA_5_ADC1_B0</td><td>ANA_5_ADC1_B0</td><td></td></tr>
+      <tr><td>T4</td><td>P4_7_P4_7_CT_INP19_SMARTDMA_PIO31</td><td>rst_n</td><td>H2.7</td></tr>
+      <tr><td>T6</td><td>P4_12_USB0_VBUS_DET_OPAMP0_INP0_ADC0_A5_ADC1_A5_P4_12_USB0_VBUS_DET_FC2_P0_CT4_MAT0_FLEXIO0_D20_PLU_OUT0_SINC0_MCLK0_CAN0_RXD</td><td>d[4]</td><td>H2.17</td></tr>
+      <tr><td>T7</td><td>P4_13_OPAMP0_INP1_ADC0_B5_ADC1_B5_P4_13_TRIG_IN8_FC2_P1_USB1_OTGn_ID_CT4_MAT1_FLEXIO0_D21_PLU_OUT1_SINC0_MBIT0_CAN0_TXD</td><td>d[5]</td><td>H2.18</td></tr>
+      <tr><td>T8</td><td>P4_15_OPAMP0_OUT_ADC0_A1_CMP0_IN4P_P4_15_TRIG_OUT4_USB1_VBUSVALID_EXT_CT4_MAT3_FLEXIO0_D23_PLU_OUT3_SINC0_MCLK_OUT0_CAN1_RXD</td><td>d[7]</td><td>H2.20</td></tr>
+      <tr><td>T10</td><td>P4_20_OPAMP2_INP0_ADC1_A6_P4_20_TRIG_IN8_FC2_P4_CT2_MAT0_FLEXIO0_D28_SINC0_MCLK2</td><td>d[12]</td><td>H2.25</td></tr>
+      <tr><td>T11</td><td>P4_21_OPAMP2_INP1_ADC1_B6_P4_21_TRIG_IN9_FC2_P5_CT2_MAT1_FLEXIO0_D29_SINC0_MBIT2</td><td>d[13]</td><td>H2.26</td></tr>
+      <tr><td>T12</td><td>P4_22_P4_22_CT2_MAT2_FLEXIO0_D30</td><td>d[14]</td><td>H2.27</td></tr>
+      <tr><td>T14</td><td>USB0_DM_USB0_DM</td><td>USB0_DM_USB0_DM</td><td></td></tr>
+      <tr><td>T15</td><td>USB0_DP_USB0_DP</td><td>USB0_DP_USB0_DP</td><td></td></tr>
+      <tr><td>T16</td><td>VSS_T16</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>T17</td><td>VDD_BAT</td><td>vcc</td><td>71 pins (power/ground net)</td></tr>
+      <tr><td>U1</td><td>P4_3_DAC1_OUT_ADC0_B4_ADC1_B4_CMP0_IN5N_CMP1_IN5N_CMP2_IN5N_P4_3_TRIG_IN7_FC2_P3_CT_INP13_SMARTDMA_PIO27_PLU_IN3</td><td>P4_3_DAC1_OUT_ADC0_B4_ADC1_B4_CMP0_IN5N_CMP1_IN5N_CMP2_IN5N_P4_3_TRIG_IN7_FC2_P3_CT_INP13_SMARTDMA_PIO27_PLU_IN3</td><td></td></tr>
+      <tr><td>U2</td><td>ANA_6_DAC2_OUT_ADC0_A3_ADC1_A3</td><td>ANA_6_DAC2_OUT_ADC0_A3_ADC1_A3</td><td></td></tr>
+      <tr><td>U4</td><td>ANA_7_VREFI_VREFO_ADC0_A7_ADC1_A7</td><td>vrefo_cap-power-power</td><td>C49.1</td></tr>
+      <tr><td>U6</td><td>ANA_14_OPAMP0_INN</td><td>ANA_14_OPAMP0_INN</td><td></td></tr>
+      <tr><td>U8</td><td>ANA_18_OPAMP1_INN</td><td>ANA_18_OPAMP1_INN</td><td></td></tr>
+      <tr><td>U10</td><td>ANA_22_OPAMP2_INN</td><td>ANA_22_OPAMP2_INN</td><td></td></tr>
+      <tr><td>U12</td><td>P4_23_OPAMP2_OUT_ADC0_A2_ADC0_B2_ADC1_B3_CMP2_IN4P_P4_23_TRIG_OUT5_FC2_P6_CT2_MAT3_FLEXIO0_D31_SINC0_MCLK_OUT2</td><td>d[15]</td><td>H2.28</td></tr>
+      <tr><td>U14</td><td>USB1_VBUS_USB1_VBUS</td><td>vbus_bypass-power-vcc</td><td>C4.1, C5.1, C20.1, C57.1, D4.5, U1.3, U4.1, U4.4, USBC1.A4B9, USBC1.B4A9</td></tr>
+      <tr><td>U16</td><td>P5_0_EXTAL32K_ADC1_B8_P5_0_TRIG_IN10_LPTMR0_ALT2</td><td>xtal_32k_load[0]-power-power</td><td>C53.1, XTAL2.1</td></tr>
+      <tr><td>U17</td><td>P5_1_XTAL32K_ADC1_B9_P5_1_TRIG_OUT6_LPTMR1_ALT2</td><td>xtal_32k_load[1]-power-power</td><td>C54.1, XTAL2.2</td></tr>
+    </tbody>
+  </table>
+  <h3>XTAL1: ABM10W-24.0000MHZ-8-K1Z-T3 pin connections</h3>
+  <table data-rows="20">
+    <thead><tr><th>Pad</th><th>Pin name</th><th>Net</th><th>Connects to</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td></td><td>xtal_24m_load[0]-power-power</td><td>C51.1, U5.F1</td></tr>
+      <tr><td>2</td><td></td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>3</td><td></td><td>xtal_24m_load[1]-power-power</td><td>C52.1, U5.F2</td></tr>
+      <tr><td>4</td><td></td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="ethernet">
+  <h2>Ethernet: LAN8741A PHY and RJ45</h2>
+  <h3>Parts</h3>
+  <table data-rows="all">
+    <thead><tr><th>Ref</th><th>Role (source)</th><th>Value</th><th>Part number</th><th>Maker</th><th>LCSC</th><th>Package</th></tr></thead>
+    <tbody>
+      <tr><td>C7</td><td><code>centre_tap_bypass.c</code></td><td>100nF ±10% 10V X7R</td><td>GRM155R71A104KA01D</td><td>Murata Electronics</td><td>C71687</td><td>0402</td></tr>
+      <tr><td>C8</td><td><code>clock_bypass.c</code></td><td>100nF ±10% 10V X7R</td><td>GRM155R71A104KA01D</td><td>Murata Electronics</td><td>C71687</td><td>0402</td></tr>
+      <tr><td>C9</td><td><code>reset_cap.c</code></td><td>100nF ±10% 10V X7R</td><td>GRM155R71A104KA01D</td><td>Murata Electronics</td><td>C71687</td><td>0402</td></tr>
+      <tr><td>C10</td><td><code>shield_cap</code></td><td>1nF ±10% 2kV X7R</td><td>TCC1206X7R102K202DTS</td><td>CCTC</td><td>C282813</td><td>1206</td></tr>
+      <tr><td>C11</td><td><code>vdd1a_bypass.c</code></td><td>100nF ±10% 10V X7R</td><td>GRM155R71A104KA01D</td><td>Murata Electronics</td><td>C71687</td><td>0402</td></tr>
+      <tr><td>C12</td><td><code>vdd2a_bypass.c</code></td><td>100nF ±10% 10V X7R</td><td>GRM155R71A104KA01D</td><td>Murata Electronics</td><td>C71687</td><td>0402</td></tr>
+      <tr><td>C13</td><td><code>vdda_bulk.c</code></td><td>1µF ±10% 25V X5R</td><td>CL05A105KA5NQNC</td><td>Samsung Electro-Mechanics</td><td>C52923</td><td>0402</td></tr>
+      <tr><td>C14</td><td><code>vddcr_bulk.c</code></td><td>1µF ±10% 25V X5R</td><td>CL05A105KA5NQNC</td><td>Samsung Electro-Mechanics</td><td>C52923</td><td>0402</td></tr>
+      <tr><td>C15</td><td><code>vddcr_hf.c</code></td><td>470pF ±5% 50V C0G</td><td>C1005NP0471JGTS</td><td>Darfon Elec</td><td>C147490</td><td>0402</td></tr>
+      <tr><td>C16</td><td><code>vddio_bypass.c</code></td><td>100nF ±10% 10V X7R</td><td>GRM155R71A104KA01D</td><td>Murata Electronics</td><td>C71687</td><td>0402</td></tr>
+      <tr><td>J1</td><td><code>jack</code></td><td></td><td>HR911105A</td><td>HANRUN</td><td>C12074</td><td></td></tr>
+      <tr><td>L1</td><td><code>vdda_bead</code></td><td></td><td>BLM15PX121SN1D</td><td>Murata Electronics</td><td>C88970</td><td></td></tr>
+      <tr><td>R4</td><td><code>clock_to_mcu.r</code></td><td>33.2Ω ±1% 62.5mW 50V</td><td>0402WGF332JTCE</td><td>UNI-ROYAL</td><td>C25106</td><td>0402</td></tr>
+      <tr><td>R5</td><td><code>clock_to_phy.r</code></td><td>33.2Ω ±1% 62.5mW 50V</td><td>0402WGF332JTCE</td><td>UNI-ROYAL</td><td>C25106</td><td>0402</td></tr>
+      <tr><td>R6</td><td><code>led1_resistor.r</code></td><td>470Ω ±0.1% 60mW 75V</td><td>PTFR0402B470RP9</td><td>RESI</td><td>C478872</td><td>0402</td></tr>
+      <tr><td>R7</td><td><code>led2_resistor.r</code></td><td>470Ω ±0.1% 60mW 75V</td><td>PTFR0402B470RP9</td><td>RESI</td><td>C478872</td><td>0402</td></tr>
+      <tr><td>R8</td><td><code>mdio_pullup.r</code></td><td>1.5kΩ ±1% 62.5mW 50V</td><td>FRC0402F1501TS</td><td>FOJAN</td><td>C2933074</td><td>0402</td></tr>
+      <tr><td>R9</td><td><code>nint_pullup.r</code></td><td>10kΩ ±0.5% 62.5mW 50V</td><td>RT0402DRE0710KL</td><td>YAGEO</td><td>C326912</td><td>0402</td></tr>
+      <tr><td>R10</td><td><code>r_crsdv.r</code></td><td>33.2Ω ±1% 62.5mW 50V</td><td>0402WGF332JTCE</td><td>UNI-ROYAL</td><td>C25106</td><td>0402</td></tr>
+      <tr><td>R11</td><td><code>r_rxd0.r</code></td><td>33.2Ω ±1% 62.5mW 50V</td><td>0402WGF332JTCE</td><td>UNI-ROYAL</td><td>C25106</td><td>0402</td></tr>
+      <tr><td>R12</td><td><code>r_rxd1.r</code></td><td>33.2Ω ±1% 62.5mW 50V</td><td>0402WGF332JTCE</td><td>UNI-ROYAL</td><td>C25106</td><td>0402</td></tr>
+      <tr><td>R13</td><td><code>r_txd0.r</code></td><td>33.2Ω ±1% 62.5mW 50V</td><td>0402WGF332JTCE</td><td>UNI-ROYAL</td><td>C25106</td><td>0402</td></tr>
+      <tr><td>R14</td><td><code>r_txd1.r</code></td><td>33.2Ω ±1% 62.5mW 50V</td><td>0402WGF332JTCE</td><td>UNI-ROYAL</td><td>C25106</td><td>0402</td></tr>
+      <tr><td>R15</td><td><code>r_txen.r</code></td><td>33.2Ω ±1% 62.5mW 50V</td><td>0402WGF332JTCE</td><td>UNI-ROYAL</td><td>C25106</td><td>0402</td></tr>
+      <tr><td>R16</td><td><code>rbias.r</code></td><td>12.1kΩ ±1% 62.5mW 50V</td><td>RMS04FT1212</td><td>TA-I Tech</td><td>C208792</td><td>0402</td></tr>
+      <tr><td>R17</td><td><code>reset_pullup.r</code></td><td>10kΩ ±0.5% 62.5mW 50V</td><td>RT0402DRE0710KL</td><td>YAGEO</td><td>C326912</td><td>0402</td></tr>
+      <tr><td>R18</td><td><code>rmiisel_pullup.r</code></td><td>4.87kΩ ±0.1% 63mW 25V</td><td>TR0402B4K87Q1050</td><td>Ever Ohms Tech</td><td>C149895</td><td>0402</td></tr>
+      <tr><td>R19</td><td><code>shield_bleed</code></td><td>1MΩ ±0.1% 100mW 75V</td><td>ARG03BTC1004</td><td>Viking Tech</td><td>C335092</td><td>0603</td></tr>
+      <tr><td>R20</td><td><code>term_rxn.r</code></td><td>49.9Ω ±1% 62.5mW 50V</td><td>RC-02K49R9FT</td><td>FH</td><td>C140147</td><td>0402</td></tr>
+      <tr><td>R21</td><td><code>term_rxp.r</code></td><td>49.9Ω ±1% 62.5mW 50V</td><td>RC-02K49R9FT</td><td>FH</td><td>C140147</td><td>0402</td></tr>
+      <tr><td>R22</td><td><code>term_txn.r</code></td><td>49.9Ω ±1% 62.5mW 50V</td><td>RC-02K49R9FT</td><td>FH</td><td>C140147</td><td>0402</td></tr>
+      <tr><td>R23</td><td><code>term_txp.r</code></td><td>49.9Ω ±1% 62.5mW 50V</td><td>RC-02K49R9FT</td><td>FH</td><td>C140147</td><td>0402</td></tr>
+      <tr><td>R24</td><td><code>txd2_pulldown.r</code></td><td>4.87kΩ ±0.1% 63mW 25V</td><td>TR0402B4K87Q1050</td><td>Ever Ohms Tech</td><td>C149895</td><td>0402</td></tr>
+      <tr><td>R25</td><td><code>txd3_pulldown.r</code></td><td>4.87kΩ ±0.1% 63mW 25V</td><td>TR0402B4K87Q1050</td><td>Ever Ohms Tech</td><td>C149895</td><td>0402</td></tr>
+      <tr><td>U2</td><td><code>phy</code></td><td></td><td>LAN8741A-EN</td><td>Microchip Tech</td><td>C633284</td><td></td></tr>
+      <tr><td>X1</td><td><code>clock</code></td><td></td><td>ECS-2333-500-BN-TR</td><td>ECS</td><td>C2451249</td><td></td></tr>
+    </tbody>
+  </table>
+  <h3>J1: HR911105A pin connections</h3>
+  <table data-rows="20">
+    <thead><tr><th>Pad</th><th>Pin name</th><th>Net</th><th>Connects to</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>TDpos</td><td>TDpos</td><td>R23.2, U2.29</td></tr>
+      <tr><td>2</td><td>TDneg</td><td>TDneg</td><td>R22.2, U2.28</td></tr>
+      <tr><td>3</td><td>RDpos</td><td>RDpos</td><td>R21.2, U2.31</td></tr>
+      <tr><td>4</td><td></td><td>c-power-power</td><td>C7.1, C11.1, C12.1, C13.1, J1.5, L1.2, R20.1, R21.1, R22.1, R23.1, U2.1, U2.27</td></tr>
+      <tr><td>5</td><td>CHS_GND</td><td>c-power-power</td><td>C7.1, C11.1, C12.1, C13.1, J1.4, L1.2, R20.1, R21.1, R22.1, R23.1, U2.1, U2.27</td></tr>
+      <tr><td>6</td><td>RDneg</td><td>RDneg</td><td>R20.2, U2.30</td></tr>
+      <tr><td>7</td><td>NC</td><td>NC</td><td></td></tr>
+      <tr><td>8</td><td></td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>9</td><td></td><td>LED1_REGOFF</td><td>U2.3</td></tr>
+      <tr><td>10</td><td></td><td>10</td><td>R6.1</td></tr>
+      <tr><td>11</td><td></td><td>LED2_nINTSEL</td><td>U2.2</td></tr>
+      <tr><td>12</td><td></td><td>12</td><td>R7.2</td></tr>
+      <tr><td>SH1</td><td></td><td>shield_cap-power-power</td><td>C10.1, J1.SH2, R19.1</td></tr>
+      <tr><td>SH2</td><td></td><td>shield_cap-power-power</td><td>C10.1, J1.SH1, R19.1</td></tr>
+    </tbody>
+  </table>
+  <h3>U2: LAN8741A-EN pin connections</h3>
+  <table data-rows="20">
+    <thead><tr><th>Pad</th><th>Pin name</th><th>Net</th><th>Connects to</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>VDD2A</td><td>c-power-power</td><td>C7.1, C11.1, C12.1, C13.1, J1.4, J1.5, L1.2, R20.1, R21.1, R22.1, R23.1, U2.27</td></tr>
+      <tr><td>2</td><td>LED2_nINTSEL</td><td>LED2_nINTSEL</td><td>J1.11</td></tr>
+      <tr><td>3</td><td>LED1_REGOFF</td><td>LED1_REGOFF</td><td>J1.9</td></tr>
+      <tr><td>4</td><td>XTAL2</td><td>4</td><td></td></tr>
+      <tr><td>5</td><td>XTAL1_CLKIN</td><td>XTAL1_CLKIN</td><td>R5.2</td></tr>
+      <tr><td>6</td><td>VDDCR</td><td>c-power-power-2</td><td>C14.1, C15.1</td></tr>
+      <tr><td>7</td><td>RXCLK_PHYAD1</td><td>7</td><td></td></tr>
+      <tr><td>8</td><td>RXD3_PHYAD2</td><td>8</td><td></td></tr>
+      <tr><td>9</td><td>RXD2_RMIISEL</td><td>RXD2_RMIISEL</td><td>R18.2</td></tr>
+      <tr><td>10</td><td>RXD1_MODE1</td><td>ethernet-10</td><td>R12.1</td></tr>
+      <tr><td>11</td><td>RXD0_MODE0</td><td>11</td><td>R11.1</td></tr>
+      <tr><td>12</td><td>VDDIO</td><td>vcc</td><td>71 pins (power/ground net)</td></tr>
+      <tr><td>13</td><td>RXER_RXD4_PHYAD0</td><td>13</td><td></td></tr>
+      <tr><td>14</td><td>CRS</td><td>CRS</td><td></td></tr>
+      <tr><td>15</td><td>COL_CRS_DV_MODE2</td><td>15</td><td>R10.1</td></tr>
+      <tr><td>16</td><td>MDIO</td><td>mdio</td><td>R8.2, U5.L5</td></tr>
+      <tr><td>17</td><td>MDC</td><td>mdc</td><td>U5.K5</td></tr>
+      <tr><td>18</td><td>nINT_TXER_TXD4</td><td>18</td><td>R9.2</td></tr>
+      <tr><td>19</td><td>nRST</td><td>c-power-power-1</td><td>C9.1, R17.2, U5.L14</td></tr>
+      <tr><td>20</td><td>TXCLK</td><td>TXCLK</td><td></td></tr>
+      <tr><td>21</td><td>TXEN</td><td>TXEN</td><td>R15.2</td></tr>
+      <tr><td>22</td><td>TXD0</td><td>22</td><td>R13.2</td></tr>
+      <tr><td>23</td><td>TXD1</td><td>23</td><td>R14.2</td></tr>
+      <tr><td>24</td><td>TXD2</td><td>24</td><td>R24.1</td></tr>
+      <tr><td>25</td><td>TXD3</td><td>25</td><td>R25.1</td></tr>
+      <tr><td>26</td><td>RXDV</td><td>RXDV</td><td></td></tr>
+      <tr><td>27</td><td>VDD1A</td><td>c-power-power</td><td>C7.1, C11.1, C12.1, C13.1, J1.4, J1.5, L1.2, R20.1, R21.1, R22.1, R23.1, U2.1</td></tr>
+      <tr><td>28</td><td>TXN</td><td>TDneg</td><td>J1.2, R22.2</td></tr>
+      <tr><td>29</td><td>TXP</td><td>TDpos</td><td>J1.1, R23.2</td></tr>
+      <tr><td>30</td><td>RXN</td><td>RDneg</td><td>J1.6, R20.2</td></tr>
+      <tr><td>31</td><td>RXP</td><td>RDpos</td><td>J1.3, R21.2</td></tr>
+      <tr><td>32</td><td>RBIAS</td><td>RBIAS</td><td>R16.1</td></tr>
+      <tr><td>33</td><td>EP</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+    </tbody>
+  </table>
+  <h3>X1: ECS-2333-500-BN-TR pin connections</h3>
+  <table data-rows="20">
+    <thead><tr><th>Pad</th><th>Pin name</th><th>Net</th><th>Connects to</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Tri_State</td><td>vcc</td><td>71 pins (power/ground net)</td></tr>
+      <tr><td>2</td><td>Ground</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>3</td><td>Output</td><td>Output</td><td>R4.1, R5.1</td></tr>
+      <tr><td>4</td><td>VDD</td><td>vcc</td><td>71 pins (power/ground net)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="can">
+  <h2>CAN FD: TJA1057 transceiver</h2>
+  <h3>Parts</h3>
+  <table data-rows="all">
+    <thead><tr><th>Ref</th><th>Role (source)</th><th>Value</th><th>Part number</th><th>Maker</th><th>LCSC</th><th>Package</th></tr></thead>
+    <tbody>
+      <tr><td>C1</td><td><code>filter_h</code></td><td>56pF ±5% 50V C0G</td><td>C1005NP0560JGTS</td><td>Darfon Elec</td><td>C147458</td><td>0402</td></tr>
+      <tr><td>C2</td><td><code>filter_l</code></td><td>56pF ±5% 50V C0G</td><td>C1005NP0560JGTS</td><td>Darfon Elec</td><td>C147458</td><td>0402</td></tr>
+      <tr><td>C3</td><td><code>split_cap</code></td><td>4.7nF ±5% 50V C0G</td><td>GRM1555C1H472JE01D</td><td>Murata Electronics</td><td>C1518204</td><td>0402</td></tr>
+      <tr><td>C4</td><td><code>vcc_bulk.c</code></td><td>1µF ±10% 25V X5R</td><td>CL05A105KA5NQNC</td><td>Samsung Electro-Mechanics</td><td>C52923</td><td>0402</td></tr>
+      <tr><td>C5</td><td><code>vcc_bypass.c</code></td><td>100nF ±10% 10V X7R</td><td>GRM155R71A104KA01D</td><td>Murata Electronics</td><td>C71687</td><td>0402</td></tr>
+      <tr><td>C6</td><td><code>vio_bulk.c</code></td><td>1µF ±10% 25V X5R</td><td>CL05A105KA5NQNC</td><td>Samsung Electro-Mechanics</td><td>C52923</td><td>0402</td></tr>
+      <tr><td>D1</td><td><code>esd</code></td><td></td><td>NUP2105LT1G</td><td>onsemi</td><td>C14486</td><td></td></tr>
+      <tr><td>H1</td><td><code>connector</code></td><td></td><td>PZ254V-11-03P</td><td>XFCN</td><td>C492402</td><td></td></tr>
+      <tr><td>R1</td><td><code>silent_pulldown.r</code></td><td>100kΩ ±5% 62.5mW 50V</td><td>AST02100KJ</td><td>HKR</td><td>C49330106</td><td>0402</td></tr>
+      <tr><td>R2</td><td><code>term_h.r</code></td><td>62Ω ±1% 62.5mW 50V</td><td>CR0402FF62R0G</td><td>LIZ Elec</td><td>C100501</td><td>0402</td></tr>
+      <tr><td>R3</td><td><code>term_l.r</code></td><td>62Ω ±1% 62.5mW 50V</td><td>CR0402FF62R0G</td><td>LIZ Elec</td><td>C100501</td><td>0402</td></tr>
+      <tr><td>U1</td><td><code>transceiver</code></td><td></td><td>TJA1057GTK/3Z</td><td>NXP Semicon</td><td>C459823</td><td></td></tr>
+    </tbody>
+  </table>
+  <h3>H1: PZ254V-11-03P pin connections</h3>
+  <table data-rows="20">
+    <thead><tr><th>Pad</th><th>Pin name</th><th>Net</th><th>Connects to</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td></td><td>power</td><td>C1.1, D1.1, R2.1, U1.7</td></tr>
+      <tr><td>2</td><td></td><td>filter_l-power-power</td><td>C2.1, D1.2, R3.2, U1.6</td></tr>
+      <tr><td>3</td><td></td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+    </tbody>
+  </table>
+  <h3>U1: TJA1057GTK/3Z pin connections</h3>
+  <table data-rows="20">
+    <thead><tr><th>Pad</th><th>Pin name</th><th>Net</th><th>Connects to</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>TXD</td><td>txd</td><td>U5.C3</td></tr>
+      <tr><td>2</td><td>GND_2</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>3</td><td>VCC</td><td>vbus_bypass-power-vcc</td><td>C4.1, C5.1, C20.1, C57.1, D4.5, U4.1, U4.4, U5.U14, USBC1.A4B9, USBC1.B4A9</td></tr>
+      <tr><td>4</td><td>RXD</td><td>rxd</td><td>U5.D3</td></tr>
+      <tr><td>5</td><td>VIO</td><td>vcc</td><td>71 pins (power/ground net)</td></tr>
+      <tr><td>6</td><td>CANL</td><td>filter_l-power-power</td><td>C2.1, D1.2, H1.2, R3.2</td></tr>
+      <tr><td>7</td><td>CANH</td><td>power</td><td>C1.1, D1.1, H1.1, R2.1</td></tr>
+      <tr><td>8</td><td>S</td><td>S</td><td>R1.1</td></tr>
+      <tr><td>9</td><td>GND_9</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="sd">
+  <h2>microSD card</h2>
+  <h3>Parts</h3>
+  <table data-rows="all">
+    <thead><tr><th>Ref</th><th>Role (source)</th><th>Value</th><th>Part number</th><th>Maker</th><th>LCSC</th><th>Package</th></tr></thead>
+    <tbody>
+      <tr><td>C55</td><td><code>vdd_bulk.c</code></td><td>1µF ±10% 25V X5R</td><td>CL05A105KA5NQNC</td><td>Samsung Electro-Mechanics</td><td>C52923</td><td>0402</td></tr>
+      <tr><td>C56</td><td><code>vdd_bypass.c</code></td><td>100nF ±10% 10V X7R</td><td>GRM155R71A104KA01D</td><td>Murata Electronics</td><td>C71687</td><td>0402</td></tr>
+      <tr><td>Card1</td><td><code>socket</code></td><td></td><td>DM3AT-SF-PEJM5</td><td>HRS</td><td>C114218</td><td></td></tr>
+      <tr><td>R38</td><td><code>pullup_cd.r</code></td><td>10kΩ ±0.5% 62.5mW 50V</td><td>RT0402DRE0710KL</td><td>YAGEO</td><td>C326912</td><td>0402</td></tr>
+      <tr><td>R39</td><td><code>pullup_cmd.r</code></td><td>47kΩ ±1% 62.5mW 50V</td><td>RC0402FR-0747KL</td><td>YAGEO</td><td>C93943</td><td>0402</td></tr>
+      <tr><td>R40</td><td><code>pullup_dat0.r</code></td><td>47kΩ ±1% 62.5mW 50V</td><td>RC0402FR-0747KL</td><td>YAGEO</td><td>C93943</td><td>0402</td></tr>
+      <tr><td>R41</td><td><code>pullup_dat1.r</code></td><td>47kΩ ±1% 62.5mW 50V</td><td>RC0402FR-0747KL</td><td>YAGEO</td><td>C93943</td><td>0402</td></tr>
+      <tr><td>R42</td><td><code>pullup_dat2.r</code></td><td>47kΩ ±1% 62.5mW 50V</td><td>RC0402FR-0747KL</td><td>YAGEO</td><td>C93943</td><td>0402</td></tr>
+      <tr><td>R43</td><td><code>pullup_dat3.r</code></td><td>47kΩ ±1% 62.5mW 50V</td><td>RC0402FR-0747KL</td><td>YAGEO</td><td>C93943</td><td>0402</td></tr>
+    </tbody>
+  </table>
+  <h3>Card1: DM3AT-SF-PEJM5 pin connections</h3>
+  <table data-rows="20">
+    <thead><tr><th>Pad</th><th>Pin name</th><th>Net</th><th>Connects to</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>DAT2</td><td>dat2</td><td>R42.2, U5.L2</td></tr>
+      <tr><td>2</td><td></td><td>dat3</td><td>R43.2, U5.K2</td></tr>
+      <tr><td>3</td><td>CMD</td><td>cmd</td><td>R39.2, U5.K1</td></tr>
+      <tr><td>4</td><td>VDD</td><td>vcc</td><td>71 pins (power/ground net)</td></tr>
+      <tr><td>5</td><td>CLK</td><td>clk</td><td>U5.K3</td></tr>
+      <tr><td>6</td><td>VSS</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>7</td><td>DAT0</td><td>P2_3_P2_3_FC9_P1_uSDHC0_D0_SCT0_OUT1_PWM1_B2_FLEXIO0_D11_SMARTDMA_PIO23_FLEXSPI0_B_SCLK_SINC0_MBIT0_SAI0_RXD0_ESPI0_CLK</td><td>R40.2, U5.J3</td></tr>
+      <tr><td>8</td><td>DAT1</td><td>P2_2_P2_2_CLKOUT_FC9_P3_uSDHC0_D1_SCT0_OUT0_PWM1_A2_FLEXIO0_D10_SMARTDMA_PIO22_FLEXSPI0_B_SS0_b_SINC0_MCLK0_SAI0_TXD0_ESPI0_CSn</td><td>R41.2, U5.H3</td></tr>
+      <tr><td>9</td><td>SW_B</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>10</td><td>CD_DAT3</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>11</td><td>SW_A</td><td>cd_n</td><td>R38.2, U5.H1</td></tr>
+      <tr><td>12</td><td></td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>13</td><td></td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>14</td><td></td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="flash">
+  <h2>QSPI flash</h2>
+  <h3>Parts</h3>
+  <table data-rows="all">
+    <thead><tr><th>Ref</th><th>Role (source)</th><th>Value</th><th>Part number</th><th>Maker</th><th>LCSC</th><th>Package</th></tr></thead>
+    <tbody>
+      <tr><td>C17</td><td><code>vcc_bulk.c</code></td><td>1µF ±10% 25V X5R</td><td>CL05A105KA5NQNC</td><td>Samsung Electro-Mechanics</td><td>C52923</td><td>0402</td></tr>
+      <tr><td>C18</td><td><code>vcc_bypass.c</code></td><td>100nF ±10% 10V X7R</td><td>GRM155R71A104KA01D</td><td>Murata Electronics</td><td>C71687</td><td>0402</td></tr>
+      <tr><td>R26</td><td><code>pullup_cs.r</code></td><td>10kΩ ±0.5% 62.5mW 50V</td><td>RT0402DRE0710KL</td><td>YAGEO</td><td>C326912</td><td>0402</td></tr>
+      <tr><td>R27</td><td><code>pullup_io2.r</code></td><td>10kΩ ±0.5% 62.5mW 50V</td><td>RT0402DRE0710KL</td><td>YAGEO</td><td>C326912</td><td>0402</td></tr>
+      <tr><td>R28</td><td><code>pullup_io3.r</code></td><td>10kΩ ±0.5% 62.5mW 50V</td><td>RT0402DRE0710KL</td><td>YAGEO</td><td>C326912</td><td>0402</td></tr>
+      <tr><td>U3</td><td><code>flash</code></td><td></td><td>W25Q64JVSSIQ</td><td>Winbond Elec</td><td>C179171</td><td></td></tr>
+    </tbody>
+  </table>
+  <h3>U3: W25Q64JVSSIQ pin connections</h3>
+  <table data-rows="20">
+    <thead><tr><th>Pad</th><th>Pin name</th><th>Net</th><th>Connects to</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>nCS</td><td>cs_n</td><td>R26.2, U5.B17</td></tr>
+      <tr><td>2</td><td>DOIO1</td><td>io1</td><td>U5.F15</td></tr>
+      <tr><td>3</td><td>WPhIO2</td><td>io2</td><td>R27.2, U5.F17</td></tr>
+      <tr><td>4</td><td>GND</td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>5</td><td>DIIO0</td><td>io0</td><td>U5.E14</td></tr>
+      <tr><td>6</td><td>CLK</td><td>sclk</td><td>U5.D14</td></tr>
+      <tr><td>7</td><td>HOLDhorRESEThIO3</td><td>io3</td><td>R28.2, U5.F16</td></tr>
+      <tr><td>8</td><td>VCC</td><td>vcc</td><td>71 pins (power/ground net)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="rgb">
+  <h2>RGB LED</h2>
+  <h3>Parts</h3>
+  <table data-rows="all">
+    <thead><tr><th>Ref</th><th>Role (source)</th><th>Value</th><th>Part number</th><th>Maker</th><th>LCSC</th><th>Package</th></tr></thead>
+    <tbody>
+      <tr><td>R35</td><td><code>r_blue.r</code></td><td>470Ω ±0.1% 60mW 75V</td><td>PTFR0402B470RP9</td><td>RESI</td><td>C478872</td><td>0402</td></tr>
+      <tr><td>R36</td><td><code>r_green.r</code></td><td>470Ω ±0.1% 60mW 75V</td><td>PTFR0402B470RP9</td><td>RESI</td><td>C478872</td><td>0402</td></tr>
+      <tr><td>R37</td><td><code>r_red.r</code></td><td>470Ω ±0.1% 60mW 75V</td><td>PTFR0402B470RP9</td><td>RESI</td><td>C478872</td><td>0402</td></tr>
+      <tr><td>U6</td><td><code>led</code></td><td></td><td>HSMF-C114</td><td>Broadcom Limited</td><td>C6795929</td><td></td></tr>
+    </tbody>
+  </table>
+  <h3>U6: HSMF-C114 pin connections</h3>
+  <table data-rows="20">
+    <thead><tr><th>Pad</th><th>Pin name</th><th>Net</th><th>Connects to</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>A</td><td>vcc</td><td>71 pins (power/ground net)</td></tr>
+      <tr><td>2</td><td>C_2</td><td>2</td><td>R37.1</td></tr>
+      <tr><td>3</td><td>C_3</td><td>3</td><td>R36.1</td></tr>
+      <tr><td>4</td><td>C_4</td><td>rgb-4</td><td>R35.1</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="lcd">
+  <h2>LCD header</h2>
+  <h3>Parts</h3>
+  <table data-rows="all">
+    <thead><tr><th>Ref</th><th>Role (source)</th><th>Value</th><th>Part number</th><th>Maker</th><th>LCSC</th><th>Package</th></tr></thead>
+    <tbody>
+      <tr><td>C19</td><td><code>supply_bulk</code></td><td>10µF ±20% 6.3V X7S</td><td>C1608X7S0J106M080AC</td><td>TDK</td><td>C2167567</td><td>0603</td></tr>
+      <tr><td>H2</td><td><code>header</code></td><td></td><td>PZ254V-12-28P</td><td>XFCN</td><td>C22465888</td><td></td></tr>
+      <tr><td>R29</td><td><code>pullup_scl.r</code></td><td>4.87kΩ ±0.1% 63mW 25V</td><td>TR0402B4K87Q1050</td><td>Ever Ohms Tech</td><td>C149895</td><td>0402</td></tr>
+      <tr><td>R30</td><td><code>pullup_sda.r</code></td><td>4.87kΩ ±0.1% 63mW 25V</td><td>TR0402B4K87Q1050</td><td>Ever Ohms Tech</td><td>C149895</td><td>0402</td></tr>
+    </tbody>
+  </table>
+  <h3>H2: PZ254V-12-28P pin connections</h3>
+  <table data-rows="20">
+    <thead><tr><th>Pad</th><th>Pin name</th><th>Net</th><th>Connects to</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td></td><td>vcc</td><td>71 pins (power/ground net)</td></tr>
+      <tr><td>2</td><td></td><td>gnd</td><td>122 pins (power/ground net)</td></tr>
+      <tr><td>3</td><td></td><td>i2c_scl</td><td>R29.2, U5.P2</td></tr>
+      <tr><td>4</td><td></td><td>i2c_sda</td><td>R30.2, U5.P1</td></tr>
+      <tr><td>5</td><td></td><td>int_n</td><td>U5.N7</td></tr>
+      <tr><td>6</td><td></td><td>blk</td><td>U5.M8</td></tr>
+      <tr><td>7</td><td></td><td>rst_n</td><td>U5.T4</td></tr>
+      <tr><td>8</td><td></td><td>dc</td><td>U5.C13</td></tr>
+      <tr><td>9</td><td></td><td>cs_n-1</td><td>U5.D11</td></tr>
+      <tr><td>10</td><td></td><td>wr_n</td><td>U5.A12</td></tr>
+      <tr><td>11</td><td></td><td>rd_n</td><td>U5.C12</td></tr>
+      <tr><td>12</td><td></td><td>te</td><td>U5.F12</td></tr>
+      <tr><td>13</td><td></td><td>d[0]</td><td>U5.M2</td></tr>
+      <tr><td>14</td><td></td><td>d[1]</td><td>U5.M1</td></tr>
+      <tr><td>15</td><td></td><td>d[2]</td><td>U5.M3</td></tr>
+      <tr><td>16</td><td></td><td>d[3]</td><td>U5.N4</td></tr>
+      <tr><td>17</td><td></td><td>d[4]</td><td>U5.T6</td></tr>
+      <tr><td>18</td><td></td><td>d[5]</td><td>U5.T7</td></tr>
+      <tr><td>19</td><td></td><td>d[6]</td><td>U5.N8</td></tr>
+      <tr><td>20</td><td></td><td>d[7]</td><td>U5.T8</td></tr>
+      <tr><td>21</td><td></td><td>d[8]</td><td>U5.R8</td></tr>
+      <tr><td>22</td><td></td><td>d[9]</td><td>U5.R9</td></tr>
+      <tr><td>23</td><td></td><td>d[10]</td><td>U5.N10</td></tr>
+      <tr><td>24</td><td></td><td>d[11]</td><td>U5.R10</td></tr>
+      <tr><td>25</td><td></td><td>d[12]</td><td>U5.T10</td></tr>
+      <tr><td>26</td><td></td><td>d[13]</td><td>U5.T11</td></tr>
+      <tr><td>27</td><td></td><td>d[14]</td><td>U5.T12</td></tr>
+      <tr><td>28</td><td></td><td>d[15]</td><td>U5.U12</td></tr>
+    </tbody>
+  </table>
+</section>
+
+</html>
